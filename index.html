@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thermal Type Glitch — Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --panel-bg: rgba(8, 8, 14, 0.78);
+    --panel-border: rgba(255, 255, 255, 0.05);
+    --panel-text: rgba(255, 255, 255, 0.5);
+    --panel-heading: rgba(255, 255, 255, 0.88);
+    --accent: #e81010;
+    --accent-soft: rgba(232, 16, 16, 0.7);
+    --accent-dim: rgba(232, 16, 16, 0.25);
+    --input-bg: rgba(255, 255, 255, 0.035);
+    --input-border: rgba(255, 255, 255, 0.07);
+    --glass-blur: 40px;
+  }
+
+  body {
+    background: #0a0a0f;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+    font-family: 'Inter', -apple-system, sans-serif;
+    color: var(--panel-text);
+    font-size: 11px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ========== EDITOR PANEL — GLASSMORPHIC ========== */
+  #panel {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    bottom: 16px;
+    width: 330px;
+    background: var(--panel-bg);
+    backdrop-filter: blur(var(--glass-blur)) saturate(120%) brightness(0.8);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(120%) brightness(0.8);
+    border: 1px solid var(--panel-border);
+    border-radius: 20px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    z-index: 200;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.06) transparent;
+    box-shadow:
+      0 12px 48px rgba(0, 0, 0, 0.6),
+      0 0 0 1px rgba(255, 255, 255, 0.025) inset,
+      0 1px 0 rgba(255, 255, 255, 0.05) inset;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  #panel.hidden {
+    transform: translateX(-360px);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  #panel::-webkit-scrollbar { width: 3px; }
+  #panel::-webkit-scrollbar-track { background: transparent; }
+  #panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.06); border-radius: 3px; }
+
+  /* ---------- HEADER ---------- */
+  #panel-header {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--panel-border);
+    position: sticky;
+    top: 0;
+    background: rgba(8, 8, 14, 0.88);
+    backdrop-filter: blur(var(--glass-blur)) brightness(0.7);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) brightness(0.7);
+    z-index: 10;
+    border-radius: 20px 20px 0 0;
+  }
+
+  #panel-header h1 {
+    font-size: 18px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.92);
+    letter-spacing: -0.3px;
+    line-height: 1;
+  }
+
+  #panel-header .subtitle {
+    font-size: 10px;
+    color: rgba(255,255,255,0.22);
+    margin-top: 6px;
+    font-weight: 400;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+  }
+
+  /* ---------- GROUPS ---------- */
+  .group {
+    border-bottom: 1px solid var(--panel-border);
+  }
+
+  .group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s;
+  }
+
+  .group-header:hover { background: rgba(255,255,255,0.02); }
+
+  .group-header h2 {
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.72);
+    letter-spacing: 0.2px;
+  }
+
+  .group-header .group-count {
+    font-size: 9px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.18);
+    margin-left: 8px;
+  }
+
+  .group-header .chevron {
+    color: rgba(255,255,255,0.15);
+    font-size: 8px;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .group.collapsed .chevron { transform: rotate(-90deg); }
+  .group.collapsed .group-body {
+    display: none;
+  }
+
+  .group-body {
+    padding: 2px 24px 18px;
+  }
+
+  .group-body .section-label {
+    font-size: 9px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.16);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin: 12px 0 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.03);
+  }
+
+  .group-body .section-label:first-child {
+    margin-top: 4px;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  /* Toggle panel button */
+  #panel-toggle {
+    position: fixed;
+    top: 24px;
+    left: 24px;
+    width: 40px;
+    height: 40px;
+    background: rgba(10, 10, 18, 0.65);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    z-index: 199;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.4);
+    font-size: 15px;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  }
+
+  #panel-toggle.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  #panel-toggle:hover {
+    background: rgba(232, 16, 16, 0.12);
+    border-color: rgba(232, 16, 16, 0.25);
+    color: var(--accent);
+  }
+
+  /* ---------- CONTROLS ---------- */
+  .control {
+    margin-bottom: 12px;
+  }
+
+  .control label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 7px;
+    font-size: 11px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.42);
+    letter-spacing: 0.1px;
+  }
+
+  .control label .val {
+    color: rgba(255, 255, 255, 0.28);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 400;
+    font-size: 9px;
+    min-width: 40px;
+    text-align: right;
+    letter-spacing: 0.3px;
+  }
+
+  /* ---------- RANGE SLIDERS ---------- */
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 2px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 1px;
+    outline: none;
+    cursor: pointer;
+    margin: 2px 0;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.85);
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 0 0 3px rgba(8,8,14,0.6), 0 1px 6px rgba(0,0,0,0.4);
+    transition: all 0.15s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(8,8,14,0.6), 0 0 12px rgba(232,16,16,0.3);
+  }
+
+  input[type="range"]:active::-webkit-slider-thumb {
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgba(8,8,14,0.6), 0 0 16px rgba(232,16,16,0.5);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.85);
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 0 0 3px rgba(8,8,14,0.6);
+  }
+
+  /* ---------- SELECT ---------- */
+  select {
+    width: 100%;
+    background: var(--input-bg);
+    color: rgba(255,255,255,0.55);
+    border: 1px solid var(--input-border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  select:hover { border-color: rgba(255,255,255,0.12); }
+  select:focus { border-color: var(--accent-soft); }
+
+  /* ---------- TOGGLE SWITCH ---------- */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+  }
+
+  .toggle-row span {
+    font-size: 11px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.42);
+  }
+
+  .toggle {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    cursor: pointer;
+  }
+
+  .toggle input { display: none; }
+
+  .toggle .track {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    transition: background 0.25s;
+  }
+
+  .toggle input:checked + .track {
+    background: var(--accent-dim);
+  }
+
+  .toggle .thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    background: rgba(255,255,255,0.7);
+    border-radius: 50%;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+
+  .toggle input:checked ~ .thumb {
+    transform: translateX(16px);
+    background: var(--accent);
+    box-shadow: 0 0 8px rgba(232,16,16,0.4);
+  }
+
+  /* ---------- BUTTONS ---------- */
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 8px 12px;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 8px;
+    color: rgba(255,255,255,0.45);
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 450;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    letter-spacing: 0.1px;
+  }
+
+  .btn:hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: rgba(255,255,255,0.7);
+    border-color: rgba(255,255,255,0.12);
+  }
+
+  .btn.primary {
+    background: var(--accent-dim);
+    border-color: rgba(232, 16, 16, 0.35);
+    color: rgba(255,255,255,0.85);
+  }
+
+  .btn.primary:hover {
+    background: rgba(232, 16, 16, 0.35);
+    border-color: rgba(232, 16, 16, 0.5);
+  }
+
+  /* ---------- PRESET CHIPS ---------- */
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .preset-chip {
+    padding: 5px 11px;
+    background: var(--input-bg);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 20px;
+    font-size: 10.5px;
+    font-weight: 430;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: rgba(255,255,255,0.38);
+    letter-spacing: 0.1px;
+  }
+
+  .preset-chip:hover {
+    border-color: rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.65);
+    background: rgba(255,255,255,0.05);
+  }
+
+  .preset-chip.active {
+    border-color: rgba(232, 16, 16, 0.4);
+    background: rgba(232,16,16,0.1);
+    color: var(--accent-soft);
+  }
+
+  /* ---------- DUAL SLIDER ROW ---------- */
+  .dual-row {
+    display: flex;
+    gap: 12px;
+  }
+
+  .dual-row .control {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* ========== VIEWPORT — FULLSCREEN ========== */
+  #viewport {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  #canvas-wrapper {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  #canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* Filter layer — applies blur, contrast, etc. on the canvas */
+  #filter-layer {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 60;
+  }
+
+  .slice {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    display: flex;
+    gap: 0px;
+    transition: none;
+  }
+
+  .block {
+    height: 100%;
+    flex-shrink: 0;
+    position: relative;
+    will-change: transform, width, background-color;
+  }
+
+  .block::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .block.scanlines::after {
+    opacity: 1;
+  }
+
+  /* Dither overlay canvas — rendered small, scaled up crisp */
+  #dither-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 55;
+    mix-blend-mode: overlay;
+    opacity: 0;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  /* Grain overlay */
+  #grain-overlay {
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%;
+    height: 200%;
+    pointer-events: none;
+    z-index: 56;
+    opacity: 0;
+    mix-blend-mode: overlay;
+  }
+
+  /* Heat distortion SVG filter */
+  #svg-filters {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  /* CRT overlay */
+  #scanline-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 70;
+    mix-blend-mode: multiply;
+  }
+
+  /* Chromatic aberration layers */
+  #chroma-r, #chroma-b {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 58;
+    mix-blend-mode: screen;
+    opacity: 0;
+  }
+
+  /* Vignette */
+  #vignette {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 80;
+  }
+
+  /* Bloom layer */
+  #bloom-layer {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 57;
+    mix-blend-mode: screen;
+    opacity: 0;
+  }
+
+  /* Ambient glow */
+  #ambient-glow {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* Noise texture overlay */
+  #pixelsort-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 54;
+    opacity: 0;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  /* FPS counter */
+  #fps-display {
+    position: fixed;
+    bottom: 16px;
+    right: 20px;
+    font-size: 9px;
+    color: rgba(255,255,255,0.15);
+    z-index: 999;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Pause overlay */
+  #pause-indicator {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    font-size: 10px;
+    color: var(--accent);
+    z-index: 300;
+    opacity: 0;
+    transition: opacity 0.2s;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: rgba(10, 10, 18, 0.5);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(232, 16, 16, 0.2);
+    border-radius: 8px;
+    padding: 6px 12px;
+  }
+
+  #pause-indicator.visible { opacity: 1; }
+
+  /* Keyboard hint */
+  #keyboard-hint {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    color: rgba(255,255,255,0.1);
+    z-index: 999;
+    background: rgba(10, 10, 18, 0.3);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 4px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.04);
+  }
+</style>
+</head>
+<body>
+
+<!-- SVG Filters for heat distortion -->
+<svg id="svg-filters">
+  <defs>
+    <filter id="heat-distortion">
+      <feTurbulence id="heat-turb" type="turbulence" baseFrequency="0.01 0.03" numOctaves="3" seed="1" result="turbulence"/>
+      <feDisplacementMap in="SourceGraphic" in2="turbulence" scale="0" xChannelSelector="R" yChannelSelector="G" id="heat-displace"/>
+    </filter>
+  </defs>
+</svg>
+
+<!-- EDITOR PANEL -->
+<div id="panel">
+  <div id="panel-header">
+    <h1>Thermal Glitch</h1>
+    <div class="subtitle">Effect Editor</div>
+  </div>
+
+  <!-- PRESETS -->
+  <div class="group">
+    <div class="group-header" onclick="toggleGroup(this)">
+      <h2>Presets</h2>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="group-body">
+      <div class="presets" id="preset-chips"></div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn" onclick="exportConfig()">Export</button>
+        <button class="btn" onclick="importConfig()">Import</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STRUCTURE -->
+  <div class="group">
+    <div class="group-header" onclick="toggleGroup(this)">
+      <h2>Structure <span class="group-count">4</span></h2>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="group-body">
+      <div class="dual-row">
+        <div class="control">
+          <label>Slices <span class="val" id="v-sliceCount"></span></label>
+          <input type="range" min="4" max="32" step="1" data-param="sliceCount">
+        </div>
+        <div class="control">
+          <label>Sub-blocks <span class="val" id="v-maxSubBlocks"></span></label>
+          <input type="range" min="1" max="6" step="1" data-param="maxSubBlocks">
+        </div>
+      </div>
+      <div class="control">
+        <label>Height Variance <span class="val" id="v-heightVariance"></span></label>
+        <input type="range" min="0" max="100" step="1" data-param="heightVariance">
+      </div>
+      <div class="control">
+        <label>Refresh Rate <span class="val" id="v-structureRefresh"></span></label>
+        <input type="range" min="5" max="200" step="1" data-param="structureRefresh">
+      </div>
+    </div>
+  </div>
+
+  <!-- MOTION & SPEED -->
+  <div class="group">
+    <div class="group-header" onclick="toggleGroup(this)">
+      <h2>Motion & Speed <span class="group-count">9</span></h2>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="group-body">
+      <div class="section-label">Playback</div>
+      <div class="dual-row">
+        <div class="control">
+          <label>Frame Rate <span class="val" id="v-fps"></span></label>
+          <input type="range" min="2" max="30" step="1" data-param="fps">
+        </div>
+        <div class="control">
+          <label>Smoothing <span class="val" id="v-transitionMs"></span></label>
+          <input type="range" min="0" max="500" step="10" data-param="transitionMs">
+        </div>
+      </div>
+
+      <div class="section-label">Oscillation</div>
+      <div class="control">
+        <label>Cycle Duration <span class="val" id="v-cycleSpeed"></span></label>
+        <input type="range" min="500" max="10000" step="100" data-param="cycleSpeed">
+      </div>
+      <div class="control">
+        <label>Consolidation Bias <span class="val" id="v-consolidationBias"></span></label>
+        <input type="range" min="-100" max="100" step="1" data-param="consolidationBias">
+      </div>
+      <div class="control">
+        <label>Easing Curve</label>
+        <select data-param="easingCurve">
+          <option value="sine">Sine</option>
+          <option value="triangle">Triangle</option>
+          <option value="square">Square Wave</option>
+          <option value="random">Random Walk</option>
+          <option value="sawtooth">Sawtooth</option>
+          <option value="elastic">Elastic</option>
+          <option value="stepped">Stepped</option>
+        </select>
+      </div>
+
+      <div class="section-label">Displacement</div>
+      <div class="dual-row">
+        <div class="control">
+          <label>X Range <span class="val" id="v-xDisplacement"></span></label>
+          <input type="range" min="0" max="80" step="1" data-param="xDisplacement">
+        </div>
+        <div class="control">
+          <label>Y Jitter <span class="val" id="v-yJitter"></span></label>
+          <input type="range" min="0" max="30" step="1" data-param="yJitter">
+        </div>
+      </div>
+      <div class="dual-row">
+        <div class="control">
+          <label>Gap Range <span class="val" id="v-gapRange"></span></label>
+          <input type="range" min="0" max="20" step="1" data-param="gapRange">
+        </div>
+        <div class="control">
+          <label>Gravity <span class="val" id="v-alignGravity"></span></label>
+          <input type="range" min="0" max="100" step="1" data-param="alignGravity">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLOR & TEMPERATURE -->
+  <div class="group">
+    <div class="group-header" onclick="toggleGroup(this)">
+      <h2>Color <span class="group-count">5</span></h2>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="group-body">
+      <div class="control">
+        <label>Temperature <span class="val" id="v-tempBias"></span></label>
+        <input type="range" min="-100" max="100" step="1" data-param="tempBias">
+      </div>
+      <div class="control">
+        <label>Color Jitter <span class="val" id="v-colorJitter"></span></label>
+        <input type="range" min="0" max="100" step="1" data-param="colorJitter">
+      </div>
+      <div class="dual-row">
+        <div class="control">
+          <label>Brightness <span class="val" id="v-brightness"></span></label>
+          <input type="range" min="30" max="200" step="1" data-param="brightness">
+        </div>
+        <div class="control">
+          <label>Contrast <span class="val" id="v-contrast"></span></label>
+          <input type="range" min="50" max="250" step="1" data-param="contrast">
+        </div>
+      </div>
+      <div class="control">
+        <label>Posterize <span class="val" id="v-posterize"></span></label>
+        <input type="range" min="0" max="16" step="1" data-param="posterize">
+      </div>
+    </div>
+  </div>
+
+  <!-- EFFECTS -->
+  <div class="group">
+    <div class="group-header" onclick="toggleGroup(this)">
+      <h2>Effects <span class="group-count">14</span></h2>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="group-body">
+      <div class="section-label">Dither</div>
+      <div class="control">
+        <label>Mode</label>
+        <select data-param="ditherMode">
+          <option value="off">Off</option>
+          <option value="ordered">Ordered (Bayer)</option>
+          <option value="noise">Noise</option>
+          <option value="halftone">Halftone</option>
+        </select>
+      </div>
+      <div class="control">
+        <label>Amount <span class="val" id="v-ditherAmount"></span></label>
+        <input type="range" min="0" max="100" step="1" data-param="ditherAmount">
+      </div>
+
+      <div class="section-label">Lens</div>
+      <div class="dual-row">
+        <div class="control">
+          <label>Blur <span class="val" id="v-blur"></span></label>
+          <input type="range" min="0" max="20" step="0.5" data-param="blur">
+        </div>
+        <div class="control">
+          <label>Bloom <span class="val" id="v-bloom"></span></label>
+          <input type="range" min="0" max="100" step="1" data-param="bloom">
+        </div>
+      </div>
+      <div class="dual-row">
+        <div class="control">
+          <label>Chromatic <span class="val" id="v-chromatic"></span></label>
+          <input type="range" min="0" max="20" step="0.5" data-param="chromatic">
+        </div>
+        <div class="control">
+          <label>Vignette <span class="val" id="v-vignette"></span></label>
+          <input type="range" min="0" max="100" step="1" data-param="vignette">
+        </div>
+      </div>
+
+      <div class="section-label">Signal</div>
+      <div class="dual-row">
+        <div class="control">
+          <label>CRT Lines <span class="val" id="v-crtDensity"></span></label>
+          <input type="range" min="0" max="100" step="1" data-param="crtDensity">
+        </div>
+        <div class="control">
+          <label>Line Width <span class="val" id="v-crtWidth"></span></label>
+          <input type="range" min="1" max="6" step="0.5" data-param="crtWidth">
+        </div>
+      </div>
+      <div class="dual-row">
+        <div class="control">
+          <label>Film Grain <span class="val" id="v-grain"></span></label>
+          <input type="range" min="0" max="100" step="1" data-param="grain">
+        </div>
+        <div class="control">
+          <label>Noise <span class="val" id="v-noiseBlend"></span></label>
+          <input type="range" min="0" max="100" step="1" data-param="noiseBlend">
+        </div>
+      </div>
+
+      <div class="section-label">Distortion</div>
+      <div class="control">
+        <label>Heat Warp <span class="val" id="v-heatDistort"></span></label>
+        <input type="range" min="0" max="40" step="1" data-param="heatDistort">
+      </div>
+      <div class="dual-row">
+        <div class="control">
+          <label>Tears <span class="val" id="v-tearFreq"></span></label>
+          <input type="range" min="0" max="100" step="1" data-param="tearFreq">
+        </div>
+        <div class="control">
+          <label>Tear Width <span class="val" id="v-tearWidth"></span></label>
+          <input type="range" min="1" max="8" step="0.5" data-param="tearWidth">
+        </div>
+      </div>
+      <div class="control">
+        <label>Flash <span class="val" id="v-flashProb"></span></label>
+        <input type="range" min="0" max="50" step="1" data-param="flashProb">
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYBACK -->
+  <div class="group">
+    <div class="group-header" onclick="toggleGroup(this)">
+      <h2>Playback</h2>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="group-body">
+      <div class="toggle-row">
+        <span>Paused</span>
+        <label class="toggle">
+          <input type="checkbox" id="toggle-pause">
+          <div class="track"></div>
+          <div class="thumb"></div>
+        </label>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="resetAnimation()">Reset</button>
+        <button class="btn primary" onclick="randomizeAll()">Randomize</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL TOGGLE -->
+<button id="panel-toggle" onclick="togglePanel()">☰</button>
+
+<!-- VIEWPORT — FULLSCREEN -->
+<div id="viewport">
+  <div id="canvas-wrapper">
+    <div id="ambient-glow"></div>
+    <div id="canvas"></div>
+    <canvas id="dither-canvas"></canvas>
+    <canvas id="pixelsort-canvas"></canvas>
+    <div id="grain-overlay"></div>
+    <div id="bloom-layer"></div>
+    <div id="scanline-overlay"></div>
+    <div id="vignette"></div>
+  </div>
+</div>
+
+<div id="pause-indicator">▐▐ Paused</div>
+<div id="fps-display"></div>
+<div id="keyboard-hint">Space: pause · Tab: toggle panel · R: randomize · 0: reset</div>
+
+<script>
+(() => {
+  // =============================================
+  // CONFIG — all controllable parameters
+  // =============================================
+  const config = {
+    // Structure
+    sliceCount: 16,
+    maxSubBlocks: 3,
+    heightVariance: 50,
+    structureRefresh: 40,
+
+    // Motion
+    fps: 7,
+    cycleSpeed: 3200,
+    consolidationBias: 0,
+    easingCurve: 'sine',
+    transitionMs: 130,
+
+    // Displacement
+    xDisplacement: 35,
+    yJitter: 0,
+    gapRange: 6,
+    alignGravity: 85,
+
+    // Color
+    tempBias: 0,
+    colorJitter: 30,
+    brightness: 100,
+    contrast: 100,
+    posterize: 0,
+
+    // Effects
+    ditherMode: 'off',
+    ditherAmount: 40,
+    blur: 0,
+    crtDensity: 30,
+    crtWidth: 1,
+    bloom: 0,
+    grain: 0,
+    vignette: 50,
+    chromatic: 0,
+    heatDistort: 0,
+    tearFreq: 30,
+    tearWidth: 2,
+    flashProb: 8,
+    noiseBlend: 0,
+  };
+
+  // =============================================
+  // PRESETS
+  // =============================================
+  const PRESETS = {
+    'Default': { ...structuredClone(config) },
+    'Inferno': {
+      sliceCount: 12, maxSubBlocks: 2, heightVariance: 70, structureRefresh: 25,
+      fps: 10, cycleSpeed: 2000, consolidationBias: 30, easingCurve: 'sine', transitionMs: 80,
+      xDisplacement: 50, yJitter: 5, gapRange: 3, alignGravity: 70,
+      tempBias: 40, colorJitter: 50, brightness: 120, contrast: 140, posterize: 0,
+      ditherMode: 'off', ditherAmount: 0, blur: 1.5, crtDensity: 15, crtWidth: 1,
+      bloom: 50, grain: 15, vignette: 70, chromatic: 3, heatDistort: 8,
+      tearFreq: 50, tearWidth: 2, flashProb: 15, noiseBlend: 10,
+    },
+    'Slow Burn': {
+      sliceCount: 8, maxSubBlocks: 2, heightVariance: 30, structureRefresh: 120,
+      fps: 4, cycleSpeed: 8000, consolidationBias: 20, easingCurve: 'triangle', transitionMs: 300,
+      xDisplacement: 20, yJitter: 0, gapRange: 2, alignGravity: 90,
+      tempBias: -20, colorJitter: 15, brightness: 90, contrast: 110, posterize: 0,
+      ditherMode: 'off', ditherAmount: 0, blur: 2, crtDensity: 40, crtWidth: 1.5,
+      bloom: 30, grain: 20, vignette: 60, chromatic: 0, heatDistort: 3,
+      tearFreq: 5, tearWidth: 1, flashProb: 3, noiseBlend: 0,
+    },
+    'Shattered': {
+      sliceCount: 28, maxSubBlocks: 5, heightVariance: 80, structureRefresh: 15,
+      fps: 12, cycleSpeed: 1500, consolidationBias: -60, easingCurve: 'random', transitionMs: 50,
+      xDisplacement: 70, yJitter: 15, gapRange: 12, alignGravity: 30,
+      tempBias: 20, colorJitter: 70, brightness: 110, contrast: 130, posterize: 0,
+      ditherMode: 'noise', ditherAmount: 25, blur: 0, crtDensity: 20, crtWidth: 1,
+      bloom: 20, grain: 30, vignette: 40, chromatic: 5, heatDistort: 0,
+      tearFreq: 80, tearWidth: 3, flashProb: 20, noiseBlend: 15,
+    },
+    'CRT Thermal': {
+      sliceCount: 16, maxSubBlocks: 3, heightVariance: 50, structureRefresh: 40,
+      fps: 7, cycleSpeed: 3200, consolidationBias: 0, easingCurve: 'sine', transitionMs: 130,
+      xDisplacement: 35, yJitter: 2, gapRange: 6, alignGravity: 85,
+      tempBias: 0, colorJitter: 30, brightness: 95, contrast: 120, posterize: 6,
+      ditherMode: 'ordered', ditherAmount: 35, blur: 0.5, crtDensity: 80, crtWidth: 2,
+      bloom: 15, grain: 25, vignette: 65, chromatic: 2, heatDistort: 5,
+      tearFreq: 30, tearWidth: 2, flashProb: 8, noiseBlend: 0,
+    },
+    'Molten': {
+      sliceCount: 10, maxSubBlocks: 2, heightVariance: 40, structureRefresh: 60,
+      fps: 6, cycleSpeed: 5000, consolidationBias: 40, easingCurve: 'sine', transitionMs: 250,
+      xDisplacement: 15, yJitter: 0, gapRange: 1, alignGravity: 95,
+      tempBias: 60, colorJitter: 20, brightness: 130, contrast: 100, posterize: 0,
+      ditherMode: 'off', ditherAmount: 0, blur: 4, crtDensity: 0, crtWidth: 1,
+      bloom: 70, grain: 5, vignette: 50, chromatic: 0, heatDistort: 12,
+      tearFreq: 0, tearWidth: 1, flashProb: 5, noiseBlend: 20,
+    },
+    'Minimal': {
+      sliceCount: 6, maxSubBlocks: 1, heightVariance: 20, structureRefresh: 100,
+      fps: 4, cycleSpeed: 6000, consolidationBias: 0, easingCurve: 'triangle', transitionMs: 400,
+      xDisplacement: 25, yJitter: 0, gapRange: 0, alignGravity: 90,
+      tempBias: -30, colorJitter: 10, brightness: 85, contrast: 120, posterize: 0,
+      ditherMode: 'off', ditherAmount: 0, blur: 0, crtDensity: 0, crtWidth: 1,
+      bloom: 10, grain: 0, vignette: 30, chromatic: 0, heatDistort: 0,
+      tearFreq: 0, tearWidth: 1, flashProb: 0, noiseBlend: 0,
+    },
+  };
+
+  // =============================================
+  // THERMAL PALETTE
+  // =============================================
+  const PALETTE = [
+    { r: 42,  g: 10,  b: 10  },
+    { r: 90,  g: 12,  b: 8   },
+    { r: 139, g: 0,   b: 0   },
+    { r: 180, g: 10,  b: 5   },
+    { r: 232, g: 16,  b: 16  },
+    { r: 212, g: 74,  b: 0   },
+    { r: 232, g: 120, b: 32  },
+    { r: 232, g: 184, b: 48  },
+    { r: 240, g: 208, b: 96  },
+  ];
+
+  const COLD_INDICES = [0, 1, 2, 3];
+  const MID_INDICES  = [3, 4, 5];
+  const HOT_INDICES  = [5, 6, 7, 8];
+  const RED_DOMINANT = [3, 4, 4, 4, 4, 5];
+
+  // =============================================
+  // UTILITY
+  // =============================================
+  function lerpColor(a, b, t) {
+    return {
+      r: Math.round(a.r + (b.r - a.r) * t),
+      g: Math.round(a.g + (b.g - a.g) * t),
+      b: Math.round(a.b + (b.b - a.b) * t),
+    };
+  }
+
+  function colorToCSS(c) { return `rgb(${c.r},${c.g},${c.b})`; }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function rand(min, max) { return min + Math.random() * (max - min); }
+  function randInt(min, max) { return Math.floor(rand(min, max + 1)); }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  // =============================================
+  // DOM REFS
+  // =============================================
+  const canvasEl = document.getElementById('canvas');
+  const canvasWrapper = document.getElementById('canvas-wrapper');
+  const ditherCanvas = document.getElementById('dither-canvas');
+  const ditherCtx = ditherCanvas.getContext('2d');
+  const pixelsortCanvas = document.getElementById('pixelsort-canvas');
+  const pixelsortCtx = pixelsortCanvas.getContext('2d');
+  const grainOverlay = document.getElementById('grain-overlay');
+  const bloomLayer = document.getElementById('bloom-layer');
+  const scanlineOverlay = document.getElementById('scanline-overlay');
+  const vignetteEl = document.getElementById('vignette');
+  const ambientGlow = document.getElementById('ambient-glow');
+  const pauseIndicator = document.getElementById('pause-indicator');
+  const fpsDisplay = document.getElementById('fps-display');
+  const heatDisplace = document.getElementById('heat-displace');
+  const heatTurb = document.getElementById('heat-turb');
+
+  // =============================================
+  // SLICE STATE
+  // =============================================
+  let sliceHeights = [];
+  let sliceElements = [];
+  let sliceState = [];
+  let paused = false;
+  let lastFrame = 0;
+  let startTime = performance.now();
+  let structureAge = 0;
+  let frameCount = 0;
+  let fpsTimer = 0;
+  let actualFps = 0;
+  let randomWalkValue = 0.5;
+  let grainAnimFrame = 0;
+
+  // =============================================
+  // BUILD SLICES
+  // =============================================
+  function generateSliceHeights(count) {
+    const heights = [];
+    let remaining = 100;
+    const thinChance = (100 - config.heightVariance) / 100 * 0.1 + config.heightVariance / 100 * 0.5;
+
+    for (let i = 0; i < count - 1; i++) {
+      const isThin = Math.random() < thinChance;
+      const h = isThin ? rand(0.5, 2.5) : rand(3, 14);
+      heights.push(h);
+      remaining -= h;
+      if (remaining <= 1.5) {
+        heights.push(Math.max(remaining, 0.5));
+        remaining = 0;
+        break;
+      }
+    }
+    if (remaining > 0) heights.push(remaining);
+
+    const total = heights.reduce((a, b) => a + b, 0);
+    return heights.map(h => (h / total) * 100);
+  }
+
+  function buildDOM() {
+    canvasEl.innerHTML = '';
+    sliceElements = [];
+    sliceState = [];
+
+    sliceHeights = generateSliceHeights(config.sliceCount);
+    let topOffset = 0;
+
+    for (let i = 0; i < sliceHeights.length; i++) {
+      const sliceEl = document.createElement('div');
+      sliceEl.className = 'slice';
+      sliceEl.style.top = topOffset + '%';
+      sliceEl.style.height = sliceHeights[i] + '%';
+
+      const subCount = Math.random() < 0.4 ? randInt(2, config.maxSubBlocks) : 1;
+      const blocks = [];
+
+      for (let j = 0; j < subCount; j++) {
+        const block = document.createElement('div');
+        block.className = 'block';
+        if (Math.random() < 0.35) block.classList.add('scanlines');
+        sliceEl.appendChild(block);
+        blocks.push(block);
+      }
+
+      canvasEl.appendChild(sliceEl);
+      sliceElements.push({ el: sliceEl, blocks });
+      sliceState.push({
+        subCount,
+        yOffset: 0,
+      });
+
+      topOffset += sliceHeights[i];
+    }
+  }
+
+  // =============================================
+  // EASING FUNCTIONS
+  // =============================================
+  function getConsolidation(time) {
+    const phase = ((time - startTime) % config.cycleSpeed) / config.cycleSpeed;
+    let raw;
+
+    switch (config.easingCurve) {
+      case 'sine':
+        raw = (Math.sin(phase * Math.PI * 2 - Math.PI / 2) + 1) / 2;
+        break;
+      case 'triangle':
+        raw = phase < 0.5 ? phase * 2 : 2 - phase * 2;
+        break;
+      case 'square': {
+        // Hard snap with a tiny ease at edges for visual punch
+        const edge = 0.06;
+        if (phase < edge) raw = clamp(phase / edge, 0, 1);
+        else if (phase < 0.5 - edge) raw = 1;
+        else if (phase < 0.5 + edge) raw = clamp(1 - (phase - 0.5 + edge) / (edge * 2), 0, 1);
+        else if (phase < 1 - edge) raw = 0;
+        else raw = clamp((phase - 1 + edge) / edge, 0, 1);
+        break;
+      }
+      case 'sawtooth':
+        raw = phase;
+        break;
+      case 'random':
+        randomWalkValue += rand(-0.15, 0.15);
+        randomWalkValue = clamp(randomWalkValue, 0, 1);
+        raw = randomWalkValue;
+        break;
+      case 'elastic': {
+        // Ping-pong phase 0→1→0
+        const pp = phase < 0.5 ? phase * 2 : 2 - phase * 2;
+        if (pp <= 0) { raw = 0; }
+        else if (pp >= 1) { raw = 1; }
+        else {
+          // Elastic overshoot — visibly bounces past 1 and back
+          const p = 0.35;
+          raw = Math.pow(2, -12 * pp) * Math.sin((pp - p / 4) * (2 * Math.PI) / p) + 1;
+        }
+        break;
+      }
+      case 'stepped': {
+        // Clear staircase — distinct plateaus
+        const numSteps = 5;
+        const steppedPhase = Math.floor(phase * numSteps * 2) / (numSteps * 2);
+        const pp2 = steppedPhase < 0.5 ? steppedPhase * 2 : 2 - steppedPhase * 2;
+        raw = clamp(pp2, 0, 1);
+        break;
+      }
+      default:
+        raw = (Math.sin(phase * Math.PI * 2 - Math.PI / 2) + 1) / 2;
+    }
+
+    // Apply bias
+    const bias = config.consolidationBias / 100;
+    raw = clamp(raw + bias * 0.5, 0, 1);
+    return raw;
+  }
+
+  // =============================================
+  // PERSISTENT SLICE TARGETS
+  // Each slice has a "fragmented" state and a "consolidated" state.
+  // The easing curve interpolates between them so you can SEE the curve shape.
+  // Targets get re-randomized on structure rebuild or periodically.
+  // =============================================
+  let sliceTargets = []; // per-slice, per-block targets
+  let targetAge = 0;
+  const TARGET_REFRESH = 8; // re-randomize targets every N frames for variety
+
+  function generateTargets() {
+    sliceTargets = [];
+    for (let i = 0; i < sliceElements.length; i++) {
+      const { blocks } = sliceElements[i];
+      const subCount = blocks.length;
+      const baseWidth = 100 / subCount;
+      const blockTargets = [];
+
+      for (let j = 0; j < subCount; j++) {
+        // Fragmented state: displaced, varied, more warm colors
+        const fragColorIdx = pick(HOT_INDICES);
+        const fragNeighbor = clamp(fragColorIdx + (Math.random() < 0.5 ? 1 : -1), 0, PALETTE.length - 1);
+        const fragColor = lerpColor(PALETTE[fragColorIdx], PALETTE[fragNeighbor], rand(0, 0.4));
+
+        // Consolidated state: aligned, uniform, dominant red
+        const consColorIdx = pick(RED_DOMINANT);
+        const consNeighbor = clamp(consColorIdx + (Math.random() < 0.5 ? 1 : -1), 0, PALETTE.length - 1);
+        const consColor = lerpColor(PALETTE[consColorIdx], PALETTE[consNeighbor], rand(0, 0.2));
+
+        blockTargets.push({
+          fragX: rand(-config.xDisplacement, config.xDisplacement),
+          consX: rand(-config.xDisplacement * 0.08, config.xDisplacement * 0.08),
+          fragWidth: rand(baseWidth * 0.35, baseWidth * 1.3),
+          consWidth: rand(baseWidth * 0.88, baseWidth * 1.1),
+          fragGap: rand(1, config.gapRange),
+          consGap: rand(0, config.gapRange * 0.15),
+          fragYOff: rand(-config.yJitter, config.yJitter),
+          consYOff: rand(-1, 1),
+          fragColor,
+          consColor,
+          fragColorIdx,
+          consColorIdx,
+        });
+      }
+      sliceTargets.push(blockTargets);
+    }
+  }
+
+  function applyTemperatureBias(color, colorIdx) {
+    const tempBias = config.tempBias / 100;
+    const shiftedIdx = clamp(Math.round(colorIdx + tempBias * 3), 0, PALETTE.length - 1);
+    const jitterRange = config.colorJitter / 100;
+    const jitter = rand(-jitterRange, jitterRange);
+    const neighborIdx = clamp(Math.round(shiftedIdx + (jitter > 0 ? 1 : -1)), 0, PALETTE.length - 1);
+    return lerpColor(PALETTE[shiftedIdx], PALETTE[neighborIdx], Math.abs(jitter));
+  }
+
+  // =============================================
+  // UPDATE SLICE — now interpolates between persistent targets
+  // =============================================
+  function updateSlice(index, consolidation) {
+    const state = sliceState[index];
+    const { el, blocks } = sliceElements[index];
+    const subCount = blocks.length;
+    const targets = sliceTargets[index];
+    if (!targets) return;
+
+    const t = consolidation; // 0 = fragmented, 1 = consolidated
+
+    for (let j = 0; j < subCount; j++) {
+      const tgt = targets[j];
+      if (!tgt) continue;
+
+      // Interpolate position
+      const xOff = tgt.fragX + (tgt.consX - tgt.fragX) * t;
+      const width = tgt.fragWidth + (tgt.consWidth - tgt.fragWidth) * t;
+      const gap = tgt.fragGap + (tgt.consGap - tgt.fragGap) * t;
+      const yOff = tgt.fragYOff + (tgt.consYOff - tgt.fragYOff) * t;
+
+      // Interpolate color
+      let color = lerpColor(tgt.fragColor, tgt.consColor, t);
+      const activeIdx = Math.round(tgt.fragColorIdx + (tgt.consColorIdx - tgt.fragColorIdx) * t);
+      color = applyTemperatureBias(color, activeIdx);
+
+      // Apply Y offset on slice
+      if (config.yJitter > 0) {
+        el.style.transform = `translateY(${yOff}px)`;
+      } else {
+        el.style.transform = '';
+      }
+
+      el.style.gap = gap + 'px';
+
+      const block = blocks[j];
+      const trans = config.transitionMs;
+      block.style.transition = `transform ${trans}ms ease-out, width ${trans}ms ease-out, background-color ${trans}ms ease-out, box-shadow ${trans}ms ease-out`;
+      block.style.width = width + '%';
+      block.style.transform = `translateX(${xOff}%)`;
+      block.style.backgroundColor = colorToCSS(color);
+
+      // Glow
+      const glowAmt = config.bloom / 100;
+      const glowSize = 6 + glowAmt * 20;
+      const glowOpacity = 0.15 + glowAmt * 0.5;
+      block.style.boxShadow = `0 0 ${glowSize}px rgba(${color.r},${Math.min(color.g + 20, 255)},${color.b},${glowOpacity})`;
+
+      // Scanline toggle (rare, for texture)
+      if (Math.random() < 0.05) {
+        block.classList.toggle('scanlines');
+      }
+
+      // Block-level scanline pattern
+      const crtOpacity = config.crtDensity / 100 * 0.2;
+      const crtW = config.crtWidth;
+      if (block.classList.contains('scanlines')) {
+        block.style.setProperty('background-image',
+          `repeating-linear-gradient(to bottom, transparent 0px, transparent ${crtW}px, rgba(0,0,0,${crtOpacity}) ${crtW}px, rgba(0,0,0,${crtOpacity}) ${crtW + 1}px)`
+        );
+        block.style.backgroundBlendMode = 'multiply';
+      } else {
+        block.style.backgroundImage = '';
+      }
+    }
+  }
+
+  // =============================================
+  // POST-PROCESSING
+  // =============================================
+  function updatePostProcessing() {
+    // Canvas filter: blur, brightness, contrast
+    const filters = [];
+    if (config.blur > 0) filters.push(`blur(${config.blur}px)`);
+    if (config.brightness !== 100) filters.push(`brightness(${config.brightness}%)`);
+    if (config.contrast !== 100) filters.push(`contrast(${config.contrast}%)`);
+    canvasEl.style.filter = filters.length ? filters.join(' ') : '';
+
+    // Heat distortion
+    if (config.heatDistort > 0) {
+      heatDisplace.setAttribute('scale', config.heatDistort);
+      canvasWrapper.style.filter = `url(#heat-distortion)`;
+    } else {
+      canvasWrapper.style.filter = '';
+    }
+
+    // CRT scan lines (global overlay)
+    if (config.crtDensity > 0) {
+      const gap = Math.max(2, 8 - config.crtDensity / 100 * 6);
+      const w = config.crtWidth;
+      const opacity = config.crtDensity / 100 * 0.15;
+      scanlineOverlay.style.background = `repeating-linear-gradient(to bottom, transparent 0px, transparent ${gap}px, rgba(0,0,0,${opacity}) ${gap}px, rgba(0,0,0,${opacity}) ${gap + w}px)`;
+      scanlineOverlay.style.display = '';
+    } else {
+      scanlineOverlay.style.display = 'none';
+    }
+
+    // Vignette
+    const vigAmount = config.vignette / 100;
+    if (vigAmount > 0) {
+      const inner = 50 - vigAmount * 30;
+      vignetteEl.style.background = `radial-gradient(ellipse at center, transparent ${inner}%, rgba(0,0,0,${vigAmount * 0.7}) 100%)`;
+      vignetteEl.style.display = '';
+    } else {
+      vignetteEl.style.display = 'none';
+    }
+
+    // Bloom layer
+    if (config.bloom > 20) {
+      const bloomBlur = config.bloom / 100 * 30;
+      bloomLayer.style.opacity = config.bloom / 100 * 0.4;
+      bloomLayer.style.background = `radial-gradient(ellipse at center, rgba(232,60,16,${config.bloom / 100 * 0.3}) 0%, transparent 70%)`;
+      bloomLayer.style.filter = `blur(${bloomBlur}px)`;
+    } else {
+      bloomLayer.style.opacity = 0;
+    }
+
+    // Ambient glow
+    ambientGlow.style.background = `radial-gradient(ellipse at center, rgba(232,16,16,${0.04 + config.bloom / 100 * 0.08}) 0%, transparent 70%)`;
+
+    // Chromatic aberration (simulated with box shadows on wrapper)
+    if (config.chromatic > 0) {
+      const px = config.chromatic;
+      canvasEl.style.textShadow = '';
+      // We'll use a CSS trick: duplicate the canvas visual with shifted hue
+      canvasEl.style.boxShadow = `${px}px 0 0 rgba(255,0,0,0.15), -${px}px 0 0 rgba(0,0,255,0.1)`;
+    } else {
+      canvasEl.style.boxShadow = '';
+    }
+  }
+
+  // =============================================
+  // DITHER
+  // =============================================
+  function updateDither() {
+    if (config.ditherMode === 'off' || config.ditherAmount === 0) {
+      ditherCanvas.style.opacity = 0;
+      return;
+    }
+
+    // Render at small fixed size — CSS scales it up with pixelated rendering
+    const w = 192;
+    const h = 256;
+    if (ditherCanvas.width !== w) ditherCanvas.width = w;
+    if (ditherCanvas.height !== h) ditherCanvas.height = h;
+
+    const imageData = ditherCtx.createImageData(w, h);
+    const data = imageData.data;
+    const amount = config.ditherAmount / 100 * 120 + 40; // stronger range: 40-160
+
+    if (config.ditherMode === 'ordered') {
+      // Bayer 8x8 matrix for a more visible pattern
+      const bayer4 = [
+        [ 0, 8, 2,10],
+        [12, 4,14, 6],
+        [ 3,11, 1, 9],
+        [15, 7,13, 5],
+      ];
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const threshold = bayer4[y % 4][x % 4] / 16;
+          const bright = threshold * 255;
+          const alpha = threshold > 0.5 ? amount : amount * 0.3;
+          const idx = (y * w + x) * 4;
+          data[idx]     = bright;
+          data[idx + 1] = bright * 0.35;
+          data[idx + 2] = 0;
+          data[idx + 3] = Math.floor(alpha);
+        }
+      }
+    } else if (config.ditherMode === 'noise') {
+      for (let i = 0; i < data.length; i += 4) {
+        const v = Math.random() * 255;
+        data[i]     = v;
+        data[i + 1] = v * 0.4;
+        data[i + 2] = 0;
+        data[i + 3] = Math.floor(Math.random() * amount);
+      }
+    } else if (config.ditherMode === 'halftone') {
+      const dotSpacing = 6;
+      const maxRadius = dotSpacing * 0.45;
+      for (let cy = 0; cy < h; cy += dotSpacing) {
+        for (let cx = 0; cx < w; cx += dotSpacing) {
+          const radius = Math.random() * maxRadius + 0.5;
+          for (let dy = 0; dy < dotSpacing && cy + dy < h; dy++) {
+            for (let dx = 0; dx < dotSpacing && cx + dx < w; dx++) {
+              const dist = Math.sqrt((dx - dotSpacing / 2) ** 2 + (dy - dotSpacing / 2) ** 2);
+              if (dist < radius) {
+                const idx = ((cy + dy) * w + (cx + dx)) * 4;
+                const falloff = 1 - dist / radius;
+                data[idx]     = 220;
+                data[idx + 1] = 70;
+                data[idx + 2] = 0;
+                data[idx + 3] = Math.floor(amount * falloff);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    ditherCtx.putImageData(imageData, 0, 0);
+    ditherCanvas.style.opacity = Math.min(1, config.ditherAmount / 60);
+  }
+
+  // =============================================
+  // FILM GRAIN
+  // =============================================
+  function updateGrain() {
+    if (config.grain === 0) {
+      grainOverlay.style.opacity = 0;
+      return;
+    }
+
+    const size = 150;
+    const grainCanvas = document.createElement('canvas');
+    grainCanvas.width = size;
+    grainCanvas.height = size;
+    const ctx = grainCanvas.getContext('2d');
+    const imageData = ctx.createImageData(size, size);
+    const data = imageData.data;
+
+    for (let i = 0; i < data.length; i += 4) {
+      const v = Math.random() * 255;
+      data[i] = v;
+      data[i + 1] = v * 0.5;
+      data[i + 2] = v * 0.2;
+      data[i + 3] = Math.floor(Math.random() * 120);
+    }
+    ctx.putImageData(imageData, 0, 0);
+
+    grainOverlay.style.backgroundImage = `url(${grainCanvas.toDataURL()})`;
+    grainOverlay.style.backgroundSize = `${size}px ${size}px`;
+    grainOverlay.style.opacity = config.grain / 100 * 0.5;
+
+    // Animate grain position
+    grainAnimFrame++;
+    const ox = (grainAnimFrame * 7) % size;
+    const oy = (grainAnimFrame * 11) % size;
+    grainOverlay.style.transform = `translate(${ox}px, ${oy}px)`;
+  }
+
+  // =============================================
+  // NOISE TEXTURE
+  // =============================================
+  function updateNoiseTexture() {
+    if (config.noiseBlend === 0) {
+      pixelsortCanvas.style.opacity = 0;
+      return;
+    }
+
+    const w = 160;
+    const h = 200;
+    if (pixelsortCanvas.width !== w) pixelsortCanvas.width = w;
+    if (pixelsortCanvas.height !== h) pixelsortCanvas.height = h;
+    if (w === 0 || h === 0) return;
+
+    const imageData = pixelsortCtx.createImageData(w, h);
+    const data = imageData.data;
+
+    // Simplex-like noise approximation with thermal colors
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const n = (Math.sin(x * 0.05 + frameCount * 0.1) * Math.cos(y * 0.07) + 1) / 2;
+        const pIdx = Math.floor(n * (PALETTE.length - 1));
+        const c = PALETTE[pIdx];
+        const idx = (y * w + x) * 4;
+        data[idx] = c.r;
+        data[idx + 1] = c.g;
+        data[idx + 2] = c.b;
+        data[idx + 3] = 60;
+      }
+    }
+
+    pixelsortCtx.putImageData(imageData, 0, 0);
+    pixelsortCanvas.style.opacity = config.noiseBlend / 100 * 0.5;
+  }
+
+  // =============================================
+  // HEAT DISTORTION ANIMATION
+  // =============================================
+  function animateHeatDistortion(time) {
+    if (config.heatDistort > 0) {
+      const seed = Math.floor(time / 200) % 100;
+      heatTurb.setAttribute('seed', seed);
+    }
+  }
+
+  // =============================================
+  // GLITCH TEARS
+  // =============================================
+  let tearInterval = null;
+
+  function setupTears() {
+    if (tearInterval) clearInterval(tearInterval);
+    if (config.tearFreq === 0) return;
+
+    const interval = Math.max(100, 500 - config.tearFreq * 4);
+    tearInterval = setInterval(() => {
+      if (paused) return;
+      if (Math.random() > config.tearFreq / 100) return;
+
+      const tear = document.createElement('div');
+      const y = rand(5, 95);
+      const color = pick([PALETTE[4], PALETTE[6], PALETTE[7]]);
+      Object.assign(tear.style, {
+        position: 'absolute',
+        top: y + '%',
+        left: rand(-10, 0) + '%',
+        width: rand(80, 120) + '%',
+        height: config.tearWidth + 'px',
+        backgroundColor: colorToCSS(color),
+        boxShadow: `0 0 12px rgba(${color.r},${color.g},${color.b},0.7)`,
+        zIndex: 50,
+        pointerEvents: 'none',
+        opacity: rand(0.5, 1),
+      });
+      canvasEl.appendChild(tear);
+      setTimeout(() => tear.remove(), rand(60, 180));
+    }, interval);
+  }
+
+  // =============================================
+  // MAIN ANIMATION LOOP
+  // =============================================
+  function glitchFrame(timestamp) {
+    requestAnimationFrame(glitchFrame);
+
+    if (paused) return;
+
+    const interval = 1000 / config.fps;
+    if (timestamp - lastFrame < interval) return;
+
+    // FPS counter
+    frameCount++;
+    if (timestamp - fpsTimer > 1000) {
+      actualFps = frameCount;
+      frameCount = 0;
+      fpsTimer = timestamp;
+      fpsDisplay.textContent = `${actualFps} fps`;
+    }
+
+    lastFrame = timestamp;
+    structureAge++;
+    targetAge++;
+
+    if (structureAge >= config.structureRefresh) {
+      structureAge = 0;
+      buildDOM();
+      generateTargets();
+      targetAge = 0;
+    }
+
+    // Re-randomize targets periodically for organic variety
+    if (targetAge >= TARGET_REFRESH) {
+      targetAge = 0;
+      generateTargets();
+    }
+
+    const consolidation = getConsolidation(timestamp);
+
+    for (let i = 0; i < sliceElements.length; i++) {
+      updateSlice(i, consolidation);
+    }
+
+    // Flash
+    if (config.flashProb > 0 && Math.random() < config.flashProb / 100) {
+      const flashIdx = randInt(0, sliceElements.length - 1);
+      const { blocks } = sliceElements[flashIdx];
+      const flashColor = pick([PALETTE[7], PALETTE[8]]);
+      blocks.forEach(b => {
+        b.style.backgroundColor = colorToCSS(flashColor);
+        b.style.boxShadow = `0 0 24px rgba(${flashColor.r},${flashColor.g},${flashColor.b},0.7)`;
+      });
+    }
+
+    // Post-processing updates
+    updatePostProcessing();
+    updateGrain();
+    animateHeatDistortion(timestamp);
+
+    // Dither and noise update less frequently for perf
+    if (frameCount % 3 === 0) {
+      updateDither();
+      updateNoiseTexture();
+    }
+  }
+
+  // =============================================
+  // UI BINDING
+  // =============================================
+  function syncUI() {
+    document.querySelectorAll('[data-param]').forEach(input => {
+      const key = input.dataset.param;
+      if (config[key] === undefined) return;
+
+      if (input.tagName === 'SELECT') {
+        input.value = config[key];
+      } else if (input.type === 'range') {
+        input.value = config[key];
+        const valEl = document.getElementById('v-' + key);
+        if (valEl) {
+          let display = config[key];
+          if (key === 'fps') display += ' fps';
+          else if (key === 'cycleSpeed') display = (config[key] / 1000).toFixed(1) + 's';
+          else if (key === 'blur' || key === 'chromatic') display += 'px';
+          else if (key === 'transitionMs') display += 'ms';
+          else if (key === 'tearWidth' || key === 'crtWidth') display += 'px';
+          else if (key === 'brightness' || key === 'contrast' || key === 'vignette' ||
+                   key === 'bloom' || key === 'grain' || key === 'crtDensity' ||
+                   key === 'ditherAmount' || key === 'noiseBlend' || key === 'tearFreq' ||
+                   key === 'flashProb' || key === 'heightVariance' || key === 'colorJitter' ||
+                   key === 'alignGravity' || key === 'xDisplacement' || key === 'yJitter' ||
+                   key === 'gapRange' || key === 'heatDistort' || key === 'tempBias' ||
+                   key === 'consolidationBias') display = config[key];
+          valEl.textContent = display;
+        }
+      }
+    });
+
+    // Highlight active preset
+    document.querySelectorAll('.preset-chip').forEach(chip => {
+      const presetName = chip.dataset.preset;
+      const preset = PRESETS[presetName];
+      const isMatch = Object.keys(preset).every(k => config[k] === preset[k]);
+      chip.classList.toggle('active', isMatch);
+    });
+  }
+
+  function bindInputs() {
+    document.querySelectorAll('[data-param]').forEach(input => {
+      const key = input.dataset.param;
+
+      const handler = () => {
+        if (input.tagName === 'SELECT') {
+          config[key] = input.value;
+        } else {
+          config[key] = parseFloat(input.value);
+        }
+
+        const valEl = document.getElementById('v-' + key);
+        if (valEl) {
+          let display = config[key];
+          if (key === 'fps') display += ' fps';
+          else if (key === 'cycleSpeed') display = (config[key] / 1000).toFixed(1) + 's';
+          else if (key === 'blur' || key === 'chromatic') display += 'px';
+          else if (key === 'transitionMs') display += 'ms';
+          else if (key === 'tearWidth' || key === 'crtWidth') display += 'px';
+          valEl.textContent = display;
+        }
+
+        // Rebuild if structure params changed
+        if (['sliceCount', 'maxSubBlocks', 'heightVariance'].includes(key)) {
+          structureAge = config.structureRefresh; // force rebuild on next frame
+        }
+
+        // Rebuild tears if freq changed
+        if (['tearFreq', 'tearWidth'].includes(key)) {
+          setupTears();
+        }
+
+        updatePostProcessing();
+        syncUI();
+      };
+
+      input.addEventListener('input', handler);
+    });
+  }
+
+  // Pause toggle
+  document.getElementById('toggle-pause').addEventListener('change', (e) => {
+    paused = e.target.checked;
+    pauseIndicator.classList.toggle('visible', paused);
+  });
+
+  // =============================================
+  // PRESETS
+  // =============================================
+  function buildPresetChips() {
+    const container = document.getElementById('preset-chips');
+    Object.keys(PRESETS).forEach(name => {
+      const chip = document.createElement('div');
+      chip.className = 'preset-chip';
+      chip.dataset.preset = name;
+      chip.textContent = name;
+      chip.addEventListener('click', () => applyPreset(name));
+      container.appendChild(chip);
+    });
+  }
+
+  function applyPreset(name) {
+    const preset = PRESETS[name];
+    Object.assign(config, preset);
+    syncUI();
+    structureAge = config.structureRefresh;
+    generateTargets();
+    setupTears();
+    updatePostProcessing();
+  }
+
+  // =============================================
+  // GROUP COLLAPSE
+  // =============================================
+  window.toggleGroup = function(header) {
+    header.parentElement.classList.toggle('collapsed');
+  };
+
+  // =============================================
+  // EXPORT / IMPORT
+  // =============================================
+  window.exportConfig = function() {
+    const json = JSON.stringify(config, null, 2);
+    navigator.clipboard.writeText(json).then(() => {
+      alert('Config copied to clipboard');
+    }).catch(() => {
+      prompt('Copy this config:', json);
+    });
+  };
+
+  window.importConfig = function() {
+    const json = prompt('Paste config JSON:');
+    if (!json) return;
+    try {
+      const imported = JSON.parse(json);
+      Object.assign(config, imported);
+      syncUI();
+      structureAge = config.structureRefresh;
+      setupTears();
+      updatePostProcessing();
+    } catch (e) {
+      alert('Invalid JSON');
+    }
+  };
+
+  // =============================================
+  // RANDOMIZE & RESET
+  // =============================================
+  window.randomizeAll = function() {
+    config.sliceCount = randInt(6, 28);
+    config.maxSubBlocks = randInt(1, 5);
+    config.heightVariance = randInt(10, 90);
+    config.structureRefresh = randInt(10, 100);
+    config.fps = randInt(3, 18);
+    config.cycleSpeed = randInt(1000, 8000);
+    config.consolidationBias = randInt(-60, 60);
+    config.easingCurve = pick(['sine', 'triangle', 'square', 'random', 'sawtooth']);
+    config.transitionMs = randInt(0, 400);
+    config.xDisplacement = randInt(10, 70);
+    config.yJitter = randInt(0, 20);
+    config.gapRange = randInt(0, 15);
+    config.alignGravity = randInt(30, 100);
+    config.tempBias = randInt(-80, 80);
+    config.colorJitter = randInt(5, 80);
+    config.brightness = randInt(70, 150);
+    config.contrast = randInt(80, 180);
+    config.posterize = Math.random() < 0.3 ? randInt(3, 10) : 0;
+    config.ditherMode = pick(['off', 'off', 'ordered', 'noise', 'halftone']);
+    config.ditherAmount = config.ditherMode === 'off' ? 0 : randInt(15, 60);
+    config.blur = Math.random() < 0.4 ? rand(0.5, 6) : 0;
+    config.crtDensity = randInt(0, 80);
+    config.crtWidth = rand(1, 3);
+    config.bloom = randInt(0, 60);
+    config.grain = randInt(0, 50);
+    config.vignette = randInt(20, 80);
+    config.chromatic = Math.random() < 0.4 ? rand(1, 8) : 0;
+    config.heatDistort = Math.random() < 0.3 ? randInt(3, 20) : 0;
+    config.tearFreq = randInt(0, 70);
+    config.tearWidth = rand(1, 5);
+    config.flashProb = randInt(0, 25);
+    config.noiseBlend = Math.random() < 0.3 ? randInt(10, 40) : 0;
+
+    syncUI();
+    structureAge = config.structureRefresh;
+    setupTears();
+    updatePostProcessing();
+  };
+
+  window.resetAnimation = function() {
+    applyPreset('Default');
+    startTime = performance.now();
+    randomWalkValue = 0.5;
+  };
+
+  // =============================================
+  // PANEL TOGGLE
+  // =============================================
+  const panelEl = document.getElementById('panel');
+  const panelToggle = document.getElementById('panel-toggle');
+  let panelVisible = true;
+
+  window.togglePanel = function() {
+    panelVisible = !panelVisible;
+    panelEl.classList.toggle('hidden', !panelVisible);
+    panelToggle.classList.toggle('visible', !panelVisible);
+  };
+
+  // =============================================
+  // KEYBOARD SHORTCUTS
+  // =============================================
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+
+    if (e.code === 'Space') {
+      e.preventDefault();
+      paused = !paused;
+      document.getElementById('toggle-pause').checked = paused;
+      pauseIndicator.classList.toggle('visible', paused);
+    } else if (e.code === 'Tab') {
+      e.preventDefault();
+      togglePanel();
+    } else if (e.code === 'KeyR') {
+      randomizeAll();
+    } else if (e.code === 'Digit0') {
+      resetAnimation();
+    }
+  });
+
+  // =============================================
+  // INIT
+  // =============================================
+  buildPresetChips();
+  buildDOM();
+  generateTargets();
+  bindInputs();
+  syncUI();
+  setupTears();
+  updatePostProcessing();
+  requestAnimationFrame(glitchFrame);
+
+})();
+</script>
+
+</body>
+</html>
