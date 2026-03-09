@@ -842,6 +842,517 @@
       height: 100%;
     }
   }
+
+  /* ========== TAB BAR ========== */
+  .tab-bar {
+    display: flex;
+    gap: 4px;
+    margin-top: 14px;
+    padding: 3px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .tab-bar .tab {
+    flex: 1;
+    padding: 6px 0;
+    font-family: 'Inter', sans-serif;
+    font-size: 10.5px;
+    font-weight: 450;
+    color: rgba(255, 255, 255, 0.32);
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.2px;
+    text-align: center;
+    position: relative;
+  }
+
+  .tab-bar .tab:hover {
+    color: rgba(255, 255, 255, 0.55);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .tab-bar .tab.active {
+    color: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.06);
+    border-bottom: 2px solid var(--accent);
+  }
+
+  /* ========== TAB CONTENT ========== */
+  .tab-content {
+    display: none;
+  }
+
+  .tab-content.active {
+    display: block;
+  }
+
+  /* ========== SPOTIFY LOGIN ========== */
+  #spotify-login {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    gap: 16px;
+  }
+
+  #spotify-login .login-label {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.22);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  #spotify-login input[type="text"] {
+    width: 100%;
+    max-width: 240px;
+    background: var(--input-bg);
+    color: rgba(255, 255, 255, 0.6);
+    border: 1px solid var(--input-border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    outline: none;
+    transition: border-color 0.2s;
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
+
+  #spotify-login input[type="text"]:focus {
+    border-color: rgba(29, 185, 84, 0.5);
+  }
+
+  #spotify-login input[type="text"]::placeholder {
+    color: rgba(255, 255, 255, 0.18);
+    font-family: 'Inter', sans-serif;
+    letter-spacing: 0;
+  }
+
+  .spotify-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 24px;
+    background: rgba(29, 185, 84, 0.15);
+    border: 1px solid rgba(29, 185, 84, 0.3);
+    border-radius: 20px;
+    color: #1DB954;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .spotify-btn:hover {
+    background: rgba(29, 185, 84, 0.25);
+    border-color: rgba(29, 185, 84, 0.5);
+    box-shadow: 0 0 20px rgba(29, 185, 84, 0.15);
+  }
+
+  .spotify-btn:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .spotify-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: #1DB954;
+  }
+
+  /* ========== PLAYER UI ========== */
+  #player {
+    display: none;
+    padding: 20px 24px;
+    gap: 16px;
+    flex-direction: column;
+  }
+
+  #player.visible {
+    display: flex;
+  }
+
+  .player-track {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .player-art {
+    width: 80px;
+    height: 80px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .player-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .player-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .player-info .track-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.88);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+  }
+
+  .player-info .track-artist {
+    font-size: 12px;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.45);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 3px;
+  }
+
+  .player-progress {
+    width: 100%;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 2px;
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .player-progress .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.3s linear;
+    width: 0%;
+  }
+
+  .player-progress-times {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    font-family: 'JetBrains Mono', monospace;
+    color: rgba(255, 255, 255, 0.2);
+    margin-top: 4px;
+  }
+
+  .player-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .player-controls button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .player-controls button svg {
+    width: 18px;
+    height: 18px;
+    fill: rgba(255, 255, 255, 0.45);
+    transition: fill 0.15s;
+  }
+
+  .player-controls button:hover svg {
+    fill: rgba(255, 255, 255, 0.8);
+  }
+
+  .player-controls .play-pause-btn svg {
+    width: 28px;
+    height: 28px;
+    fill: rgba(255, 255, 255, 0.85);
+  }
+
+  .player-controls .play-pause-btn:hover svg {
+    fill: #fff;
+  }
+
+  .player-volume {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 4px;
+  }
+
+  .player-volume svg {
+    width: 14px;
+    height: 14px;
+    fill: rgba(255, 255, 255, 0.3);
+    flex-shrink: 0;
+  }
+
+  .player-volume input[type="range"] {
+    flex: 1;
+    height: 2px;
+  }
+
+  /* ========== AUDIO TAB ========== */
+  .audio-section {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--panel-border);
+  }
+
+  .audio-section:last-child {
+    border-bottom: none;
+  }
+
+  .audio-section-label {
+    font-size: 9px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.16);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  #freq-canvas {
+    width: 100%;
+    height: 60px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .bpm-readout {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 36px;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.85);
+    text-align: center;
+    padding: 8px 0;
+    letter-spacing: -1px;
+  }
+
+  .bpm-readout .bpm-label {
+    font-size: 10px;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.2);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    display: block;
+    margin-top: 2px;
+  }
+
+  .audio-source-toggle {
+    display: flex;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    overflow: hidden;
+  }
+
+  .audio-source-toggle button {
+    flex: 1;
+    padding: 8px 0;
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.3);
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 450;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .audio-source-toggle button.active {
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  .band-mapping {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .band-mapping .band-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 8px;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.35);
+  }
+
+  .band-mapping .band-toggle.active {
+    border-color: var(--accent-dim);
+    color: rgba(255, 255, 255, 0.6);
+    background: rgba(232, 16, 16, 0.05);
+  }
+
+  .band-mapping .band-toggle .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .band-mapping .band-toggle.active .dot {
+    background: var(--accent);
+    box-shadow: 0 0 6px rgba(232, 16, 16, 0.4);
+  }
+
+  /* ========== MIC PERMISSION MODAL ========== */
+  #mic-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  #mic-modal.visible {
+    display: flex;
+  }
+
+  .mic-modal-card {
+    width: 300px;
+    background: rgba(14, 14, 22, 0.92);
+    backdrop-filter: blur(40px) saturate(120%);
+    -webkit-backdrop-filter: blur(40px) saturate(120%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    padding: 32px 28px;
+    text-align: center;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+  }
+
+  .mic-modal-card .mic-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 16px;
+    background: rgba(232, 16, 16, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(232, 16, 16, 0.2);
+  }
+
+  .mic-modal-card .mic-icon svg {
+    width: 20px;
+    height: 20px;
+    fill: var(--accent);
+  }
+
+  .mic-modal-card h3 {
+    font-size: 15px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.88);
+    margin-bottom: 8px;
+  }
+
+  .mic-modal-card p {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.38);
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .mic-modal-buttons {
+    display: flex;
+    gap: 8px;
+  }
+
+  .mic-modal-buttons .btn {
+    flex: 1;
+  }
+
+  /* ========== MOBILE: NEW ELEMENTS ========== */
+  @media (max-width: 768px) {
+    .tab-bar {
+      margin-top: 8px;
+    }
+
+    .tab-bar .tab {
+      font-size: 10px;
+      padding: 5px 0;
+    }
+
+    #panel-header {
+      flex-wrap: wrap;
+    }
+
+    .tab-bar {
+      width: 100%;
+      order: 3;
+    }
+
+    .player-art {
+      width: 60px;
+      height: 60px;
+    }
+
+    .player-info .track-name {
+      font-size: 13px;
+    }
+
+    .player-info .track-artist {
+      font-size: 11px;
+    }
+
+    .bpm-readout {
+      font-size: 28px;
+    }
+
+    #freq-canvas {
+      height: 48px;
+    }
+
+    .mic-modal-card {
+      width: calc(100% - 40px);
+      max-width: 300px;
+    }
+
+    #spotify-login {
+      padding: 28px 20px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .band-mapping {
+      grid-template-columns: 1fr;
+    }
+  }
 </style>
 </head>
 <body>
@@ -887,8 +1398,107 @@
 <div id="panel">
   <div id="panel-header">
     <h1>Thermal Glitch</h1>
-    <div class="subtitle">Effect Editor</div>
+    <div class="tab-bar">
+      <button class="tab active" data-tab="player">Player</button>
+      <button class="tab" data-tab="audio">Audio</button>
+      <button class="tab" data-tab="editor">Editor</button>
+    </div>
   </div>
+
+  <!-- TAB: PLAYER -->
+  <div class="tab-content active" id="tab-player">
+    <div id="spotify-login">
+      <div class="login-label">Connect to Spotify</div>
+      <input type="text" id="spotify-client-id" placeholder="Paste your Client ID">
+      <button class="spotify-btn" id="spotify-connect-btn" onclick="window._spotifyLogin()">
+        <svg viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381C8.64 5.801 15.6 6.06 20.04 8.82c.54.3.72 1.02.42 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+        Connect Spotify
+      </button>
+    </div>
+    <div id="player">
+      <div class="player-track">
+        <div class="player-art"><img id="player-album-art" src="" alt=""></div>
+        <div class="player-info">
+          <div class="track-name" id="player-track-name">Not Playing</div>
+          <div class="track-artist" id="player-track-artist">---</div>
+        </div>
+      </div>
+      <div class="player-progress" id="player-progress-bar">
+        <div class="progress-fill" id="player-progress-fill"></div>
+      </div>
+      <div class="player-progress-times">
+        <span id="player-time-current">0:00</span>
+        <span id="player-time-total">0:00</span>
+      </div>
+      <div class="player-controls">
+        <button class="prev-btn" onclick="window._spotifyPrev()">
+          <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        </button>
+        <button class="play-pause-btn" onclick="window._spotifyTogglePlay()">
+          <svg viewBox="0 0 24 24" id="play-pause-icon"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button class="next-btn" onclick="window._spotifyNext()">
+          <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        </button>
+      </div>
+      <div class="player-volume">
+        <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+        <input type="range" min="0" max="100" value="80" id="player-volume-slider">
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: AUDIO -->
+  <div class="tab-content" id="tab-audio">
+    <div class="audio-section">
+      <div class="audio-section-label">Frequency Bands</div>
+      <canvas id="freq-canvas"></canvas>
+    </div>
+    <div class="audio-section">
+      <div class="bpm-readout">
+        <span id="bpm-value">---</span>
+        <span class="bpm-label">BPM</span>
+      </div>
+    </div>
+    <div class="audio-section">
+      <div class="audio-section-label">Sensitivity</div>
+      <div class="control">
+        <label>Audio Sensitivity <span class="val" id="v-audioSensitivity">50</span></label>
+        <input type="range" min="0" max="100" value="50" id="audio-sensitivity-slider">
+      </div>
+    </div>
+    <div class="audio-section">
+      <div class="audio-section-label">Audio Source</div>
+      <div class="audio-source-toggle">
+        <button class="active" id="src-spotify-mic" onclick="window._setAudioSource('both')">Spotify + Mic</button>
+        <button id="src-mic-only" onclick="window._setAudioSource('mic')">Mic Only</button>
+      </div>
+    </div>
+    <div class="audio-section">
+      <div class="audio-section-label">Band Mapping</div>
+      <div class="band-mapping">
+        <div class="band-toggle active" data-band="subBass" onclick="window._toggleBand(this)"><span>Sub-Bass → Displace</span><span class="dot"></span></div>
+        <div class="band-toggle active" data-band="bass" onclick="window._toggleBand(this)"><span>Bass → Speed</span><span class="dot"></span></div>
+        <div class="band-toggle active" data-band="lowMids" onclick="window._toggleBand(this)"><span>Low-Mids → Structure</span><span class="dot"></span></div>
+        <div class="band-toggle active" data-band="mids" onclick="window._toggleBand(this)"><span>Mids → Color</span><span class="dot"></span></div>
+        <div class="band-toggle active" data-band="highMids" onclick="window._toggleBand(this)"><span>High-Mids → Signal</span><span class="dot"></span></div>
+        <div class="band-toggle active" data-band="treble" onclick="window._toggleBand(this)"><span>Treble → Glitch</span><span class="dot"></span></div>
+      </div>
+    </div>
+    <div class="audio-section">
+      <div class="toggle-row">
+        <span>Audio Reactive</span>
+        <label class="toggle">
+          <input type="checkbox" id="toggle-audio-reactive">
+          <div class="track"></div>
+          <div class="thumb"></div>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: EDITOR -->
+  <div class="tab-content" id="tab-editor">
 
   <!-- PRESETS -->
   <div class="group">
@@ -1139,6 +1749,8 @@
       </div>
     </div>
   </div>
+
+  </div><!-- /tab-editor -->
 </div>
 
 <!-- PANEL TOGGLE -->
@@ -1161,6 +1773,21 @@
 <div id="pause-indicator">▐▐ Paused</div>
 <div id="fps-display"></div>
 <div id="keyboard-hint">Space: pause · Tab: toggle panel · R: randomize · 0: reset</div>
+
+<!-- MIC PERMISSION MODAL -->
+<div id="mic-modal">
+  <div class="mic-modal-card">
+    <div class="mic-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
+    </div>
+    <h3>Microphone Access</h3>
+    <p>Audio-reactive mode uses your microphone to analyze frequencies from your speakers. No audio is recorded or stored.</p>
+    <div class="mic-modal-buttons">
+      <button class="btn" id="mic-cancel-btn">Cancel</button>
+      <button class="btn primary" id="mic-allow-btn">Allow</button>
+    </div>
+  </div>
+</div>
 
 <script>
 (() => {
@@ -2230,6 +2857,721 @@
       if (dy > 40) togglePanel(); // swipe down to dismiss
     }, { passive: true });
   }
+
+  // =============================================
+  // TAB SWITCHING
+  // =============================================
+  const tabs = document.querySelectorAll('.tab-bar .tab');
+  const tabContents = document.querySelectorAll('.tab-content');
+  let lastActiveTab = localStorage.getItem('thermal_active_tab') || 'player';
+
+  function switchTab(tabName) {
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === tabName));
+    tabContents.forEach(tc => tc.classList.toggle('active', tc.id === 'tab-' + tabName));
+    lastActiveTab = tabName;
+    localStorage.setItem('thermal_active_tab', tabName);
+  }
+
+  tabs.forEach(t => {
+    t.addEventListener('click', () => switchTab(t.dataset.tab));
+  });
+
+  // Restore last tab
+  if (lastActiveTab && document.getElementById('tab-' + lastActiveTab)) {
+    switchTab(lastActiveTab);
+  }
+
+  // =============================================
+  // SPOTIFY AUTH (PKCE)
+  // =============================================
+  const SPOTIFY_AUTH_URL = 'https://accounts.spotify.com/authorize';
+  const SPOTIFY_TOKEN_URL = 'https://accounts.spotify.com/api/token';
+  const REDIRECT_URI = window.location.origin + window.location.pathname;
+  const SCOPES = 'streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state';
+
+  // Restore client ID
+  const clientIdInput = document.getElementById('spotify-client-id');
+  const savedClientId = localStorage.getItem('spotify_client_id');
+  if (savedClientId) clientIdInput.value = savedClientId;
+
+  function generateRandomString(length) {
+    const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    const values = crypto.getRandomValues(new Uint8Array(length));
+    return values.reduce((acc, x) => acc + possible[x % possible.length], '');
+  }
+
+  async function sha256(plain) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(plain);
+    return window.crypto.subtle.digest('SHA-256', data);
+  }
+
+  function base64encode(input) {
+    return btoa(String.fromCharCode(...new Uint8Array(input)))
+      .replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+  }
+
+  async function initiateLogin() {
+    const clientId = clientIdInput.value.trim();
+    if (!clientId) { clientIdInput.focus(); return; }
+    localStorage.setItem('spotify_client_id', clientId);
+
+    const codeVerifier = generateRandomString(64);
+    localStorage.setItem('spotify_code_verifier', codeVerifier);
+
+    const hashed = await sha256(codeVerifier);
+    const codeChallenge = base64encode(hashed);
+
+    const params = new URLSearchParams({
+      response_type: 'code',
+      client_id: clientId,
+      scope: SCOPES,
+      redirect_uri: REDIRECT_URI,
+      code_challenge_method: 'S256',
+      code_challenge: codeChallenge,
+    });
+
+    window.location = SPOTIFY_AUTH_URL + '?' + params.toString();
+  }
+
+  async function handleCallback() {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    if (!code) return false;
+
+    const codeVerifier = localStorage.getItem('spotify_code_verifier');
+    const clientId = localStorage.getItem('spotify_client_id');
+    if (!codeVerifier || !clientId) return false;
+
+    try {
+      const response = await fetch(SPOTIFY_TOKEN_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          client_id: clientId,
+          grant_type: 'authorization_code',
+          code: code,
+          redirect_uri: REDIRECT_URI,
+          code_verifier: codeVerifier,
+        }),
+      });
+
+      const data = await response.json();
+      if (data.access_token) {
+        localStorage.setItem('spotify_access_token', data.access_token);
+        localStorage.setItem('spotify_refresh_token', data.refresh_token);
+        localStorage.setItem('spotify_token_expiry', Date.now() + data.expires_in * 1000);
+        // Clean URL
+        window.history.replaceState({}, document.title, REDIRECT_URI);
+        return true;
+      }
+    } catch (e) {
+      console.error('Token exchange failed:', e);
+    }
+    return false;
+  }
+
+  async function refreshToken() {
+    const refreshTok = localStorage.getItem('spotify_refresh_token');
+    const clientId = localStorage.getItem('spotify_client_id');
+    if (!refreshTok || !clientId) return false;
+
+    try {
+      const response = await fetch(SPOTIFY_TOKEN_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          client_id: clientId,
+          grant_type: 'refresh_token',
+          refresh_token: refreshTok,
+        }),
+      });
+
+      const data = await response.json();
+      if (data.access_token) {
+        localStorage.setItem('spotify_access_token', data.access_token);
+        if (data.refresh_token) localStorage.setItem('spotify_refresh_token', data.refresh_token);
+        localStorage.setItem('spotify_token_expiry', Date.now() + data.expires_in * 1000);
+        return true;
+      }
+    } catch (e) {
+      console.error('Token refresh failed:', e);
+    }
+    return false;
+  }
+
+  function getAccessToken() {
+    const token = localStorage.getItem('spotify_access_token');
+    const expiry = parseInt(localStorage.getItem('spotify_token_expiry') || '0');
+    if (token && Date.now() < expiry - 60000) return token;
+    return null;
+  }
+
+  window._spotifyLogin = initiateLogin;
+
+  // =============================================
+  // SPOTIFY WEB PLAYBACK SDK
+  // =============================================
+  let spotifyPlayer = null;
+  let spotifyDeviceId = null;
+  let spotifyState = null;
+  let progressInterval = null;
+
+  function loadSpotifySDK() {
+    return new Promise((resolve) => {
+      if (window.Spotify) { resolve(); return; }
+      window.onSpotifyWebPlaybackSDKReady = resolve;
+      const script = document.createElement('script');
+      script.src = 'https://sdk.scdn.co/spotify-player.js';
+      document.head.appendChild(script);
+    });
+  }
+
+  async function initSpotifyPlayer() {
+    const token = getAccessToken();
+    if (!token) return;
+
+    await loadSpotifySDK();
+
+    spotifyPlayer = new Spotify.Player({
+      name: 'Thermal Glitch Visualizer',
+      getOAuthToken: async (cb) => {
+        let t = getAccessToken();
+        if (!t) {
+          await refreshToken();
+          t = getAccessToken();
+        }
+        cb(t);
+      },
+      volume: 0.8,
+    });
+
+    spotifyPlayer.addListener('ready', ({ device_id }) => {
+      console.log('Spotify ready, device:', device_id);
+      spotifyDeviceId = device_id;
+      showPlayerUI();
+      // Transfer playback
+      fetch('https://api.spotify.com/v1/me/player', {
+        method: 'PUT',
+        headers: {
+          'Authorization': 'Bearer ' + getAccessToken(),
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ device_ids: [device_id], play: false }),
+      });
+    });
+
+    spotifyPlayer.addListener('not_ready', ({ device_id }) => {
+      console.log('Spotify device offline:', device_id);
+    });
+
+    spotifyPlayer.addListener('player_state_changed', (state) => {
+      if (!state) return;
+      spotifyState = state;
+      updatePlayerUI(state);
+    });
+
+    spotifyPlayer.connect();
+  }
+
+  function showPlayerUI() {
+    document.getElementById('spotify-login').style.display = 'none';
+    document.getElementById('player').classList.add('visible');
+  }
+
+  function updatePlayerUI(state) {
+    const track = state.track_window.current_track;
+    document.getElementById('player-track-name').textContent = track.name || 'Unknown';
+    document.getElementById('player-track-artist').textContent = track.artists.map(a => a.name).join(', ') || '---';
+
+    const artImg = document.getElementById('player-album-art');
+    if (track.album.images.length > 0) {
+      artImg.src = track.album.images[0].url;
+      artImg.style.display = '';
+    } else {
+      artImg.style.display = 'none';
+    }
+
+    // Play/pause icon
+    const icon = document.getElementById('play-pause-icon');
+    if (state.paused) {
+      icon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+    } else {
+      icon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+    }
+
+    // Progress
+    updateProgress(state.position, state.duration);
+    clearInterval(progressInterval);
+    if (!state.paused) {
+      const startPos = state.position;
+      const startTime = Date.now();
+      progressInterval = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        updateProgress(startPos + elapsed, state.duration);
+      }, 250);
+    }
+  }
+
+  function updateProgress(posMs, durMs) {
+    const pct = durMs > 0 ? Math.min(100, (posMs / durMs) * 100) : 0;
+    document.getElementById('player-progress-fill').style.width = pct + '%';
+    document.getElementById('player-time-current').textContent = formatTime(posMs);
+    document.getElementById('player-time-total').textContent = formatTime(durMs);
+  }
+
+  function formatTime(ms) {
+    const s = Math.floor((ms || 0) / 1000);
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  // Progress bar seek
+  document.getElementById('player-progress-bar').addEventListener('click', (e) => {
+    if (!spotifyPlayer || !spotifyState) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const pct = (e.clientX - rect.left) / rect.width;
+    const seekMs = Math.floor(pct * spotifyState.duration);
+    spotifyPlayer.seek(seekMs);
+  });
+
+  // Volume slider
+  document.getElementById('player-volume-slider').addEventListener('input', (e) => {
+    if (spotifyPlayer) spotifyPlayer.setVolume(parseFloat(e.target.value) / 100);
+  });
+
+  window._spotifyTogglePlay = () => { if (spotifyPlayer) spotifyPlayer.togglePlay(); };
+  window._spotifyNext = () => { if (spotifyPlayer) spotifyPlayer.nextTrack(); };
+  window._spotifyPrev = () => { if (spotifyPlayer) spotifyPlayer.previousTrack(); };
+
+  // =============================================
+  // AUDIO ANALYSIS ENGINE
+  // =============================================
+  let audioCtx = null;
+  let analyser = null;
+  let micStream = null;
+  let audioSource = 'both'; // 'both' or 'mic'
+  let micPermissionGranted = localStorage.getItem('mic_permission') === 'granted';
+
+  const audioData = {
+    subBass: 0, bass: 0, lowMids: 0, mids: 0,
+    highMids: 0, treble: 0, energy: 0, peak: 0,
+  };
+
+  const smoothedAudio = { ...audioData };
+
+  // BPM detection state
+  const bassPeakTimes = [];
+  let lastBassPeak = 0;
+  let bassThreshold = 0.6;
+  let detectedBPM = 0;
+
+  // Band mapping toggles
+  const bandMappings = {
+    subBass: true, bass: true, lowMids: true,
+    mids: true, highMids: true, treble: true,
+  };
+
+  let audioSensitivity = 50;
+  let audioReactive = false;
+
+  // Store manual config values to restore when audio-reactive is turned off
+  let manualConfig = null;
+
+  function freqToBin(freq, sampleRate, fftSize) {
+    return Math.round(freq / (sampleRate / fftSize));
+  }
+
+  function avgBins(dataArray, startFreq, endFreq, sampleRate, fftSize) {
+    const startBin = Math.max(0, freqToBin(startFreq, sampleRate, fftSize));
+    const endBin = Math.min(dataArray.length - 1, freqToBin(endFreq, sampleRate, fftSize));
+    if (startBin >= endBin) return 0;
+    let sum = 0;
+    for (let i = startBin; i <= endBin; i++) sum += dataArray[i];
+    return sum / (endBin - startBin + 1) / 255;
+  }
+
+  function analyzeAudio() {
+    if (!analyser) return;
+
+    const bufferLength = analyser.frequencyBinCount;
+    const dataArray = new Uint8Array(bufferLength);
+    analyser.getByteFrequencyData(dataArray);
+
+    const sr = audioCtx.sampleRate;
+    const fft = analyser.fftSize;
+
+    audioData.subBass = avgBins(dataArray, 20, 80, sr, fft);
+    audioData.bass = avgBins(dataArray, 80, 250, sr, fft);
+    audioData.lowMids = avgBins(dataArray, 250, 500, sr, fft);
+    audioData.mids = avgBins(dataArray, 500, 2000, sr, fft);
+    audioData.highMids = avgBins(dataArray, 2000, 6000, sr, fft);
+    audioData.treble = avgBins(dataArray, 6000, 20000, sr, fft);
+
+    // RMS energy
+    let rmsSum = 0;
+    let maxVal = 0;
+    for (let i = 0; i < bufferLength; i++) {
+      const v = dataArray[i] / 255;
+      rmsSum += v * v;
+      if (v > maxVal) maxVal = v;
+    }
+    audioData.energy = Math.sqrt(rmsSum / bufferLength);
+    audioData.peak = maxVal;
+
+    // Exponential smoothing
+    const smoothing = 0.8;
+    for (const key in audioData) {
+      smoothedAudio[key] = smoothedAudio[key] * smoothing + audioData[key] * (1 - smoothing);
+    }
+
+    // BPM detection: track bass peaks
+    const now = performance.now();
+    if (audioData.bass > bassThreshold && now - lastBassPeak > 200) {
+      bassPeakTimes.push(now);
+      lastBassPeak = now;
+      if (bassPeakTimes.length > 20) bassPeakTimes.shift();
+
+      if (bassPeakTimes.length >= 4) {
+        const intervals = [];
+        for (let i = 1; i < bassPeakTimes.length; i++) {
+          intervals.push(bassPeakTimes[i] - bassPeakTimes[i - 1]);
+        }
+        intervals.sort((a, b) => a - b);
+        const median = intervals[Math.floor(intervals.length / 2)];
+        if (median > 200 && median < 2000) {
+          detectedBPM = Math.round(60000 / median);
+        }
+      }
+    }
+
+    // Adaptive threshold
+    bassThreshold = 0.3 + smoothedAudio.bass * 0.5;
+  }
+
+  async function requestMicPermission() {
+    return new Promise((resolve) => {
+      if (micPermissionGranted) { resolve(true); return; }
+
+      const modal = document.getElementById('mic-modal');
+      modal.classList.add('visible');
+
+      const allowBtn = document.getElementById('mic-allow-btn');
+      const cancelBtn = document.getElementById('mic-cancel-btn');
+
+      function cleanup() {
+        modal.classList.remove('visible');
+        allowBtn.removeEventListener('click', onAllow);
+        cancelBtn.removeEventListener('click', onCancel);
+      }
+
+      function onAllow() {
+        cleanup();
+        micPermissionGranted = true;
+        localStorage.setItem('mic_permission', 'granted');
+        resolve(true);
+      }
+
+      function onCancel() {
+        cleanup();
+        resolve(false);
+      }
+
+      allowBtn.addEventListener('click', onAllow);
+      cancelBtn.addEventListener('click', onCancel);
+    });
+  }
+
+  async function setupAudio() {
+    const allowed = await requestMicPermission();
+    if (!allowed) return false;
+
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 2048;
+      analyser.smoothingTimeConstant = 0.4;
+
+      const source = audioCtx.createMediaStreamSource(micStream);
+      source.connect(analyser);
+      // Don't connect to destination (no feedback)
+
+      return true;
+    } catch (e) {
+      console.error('Mic setup failed:', e);
+      return false;
+    }
+  }
+
+  // =============================================
+  // PARAMETER MAPPING ENGINE
+  // =============================================
+  // Smoothed mapped values for interpolation
+  const mappedValues = {};
+
+  function mapAudioToParams() {
+    if (!audioReactive) return;
+
+    const sens = audioSensitivity / 50; // 0-2 range
+
+    // Map sub-bass -> displacement
+    if (bandMappings.subBass) {
+      const v = smoothedAudio.subBass * sens;
+      mappedValues.xDisplacement = lerp(mappedValues.xDisplacement || config.xDisplacement, v * 80, 0.15);
+      mappedValues.yJitter = lerp(mappedValues.yJitter || config.yJitter, v * 30, 0.15);
+      mappedValues.gapRange = lerp(mappedValues.gapRange || config.gapRange, v * 20, 0.15);
+    }
+
+    // Map bass -> speed
+    if (bandMappings.bass) {
+      const v = smoothedAudio.bass * sens;
+      mappedValues.cycleSpeed = lerp(mappedValues.cycleSpeed || config.cycleSpeed, 1000 + (1 - v) * 7000, 0.1);
+      mappedValues.consolidationBias = lerp(mappedValues.consolidationBias || 0, (v - 0.5) * 100, 0.1);
+      mappedValues.bloom = lerp(mappedValues.bloom || config.bloom, v * 80, 0.12);
+    }
+
+    // Map lowMids -> structure
+    if (bandMappings.lowMids) {
+      const v = smoothedAudio.lowMids * sens;
+      mappedValues.heightVariance = lerp(mappedValues.heightVariance || config.heightVariance, 20 + v * 70, 0.1);
+      mappedValues.structureRefresh = lerp(mappedValues.structureRefresh || config.structureRefresh, 200 - v * 180, 0.08);
+    }
+
+    // Map mids -> color
+    if (bandMappings.mids) {
+      const v = smoothedAudio.mids * sens;
+      mappedValues.tempBias = lerp(mappedValues.tempBias || 0, (v - 0.3) * 150, 0.12);
+      mappedValues.colorJitter = lerp(mappedValues.colorJitter || config.colorJitter, v * 80, 0.12);
+      mappedValues.brightness = lerp(mappedValues.brightness || config.brightness, 80 + v * 80, 0.1);
+    }
+
+    // Map highMids -> signal
+    if (bandMappings.highMids) {
+      const v = smoothedAudio.highMids * sens;
+      mappedValues.crtDensity = lerp(mappedValues.crtDensity || config.crtDensity, v * 80, 0.12);
+      mappedValues.chromatic = lerp(mappedValues.chromatic || config.chromatic, v * 15, 0.12);
+      mappedValues.grain = lerp(mappedValues.grain || config.grain, v * 60, 0.1);
+    }
+
+    // Map treble -> glitch
+    if (bandMappings.treble) {
+      const v = smoothedAudio.treble * sens;
+      mappedValues.tearFreq = lerp(mappedValues.tearFreq || config.tearFreq, v * 80, 0.12);
+      mappedValues.flashProb = lerp(mappedValues.flashProb || config.flashProb, v * 35, 0.1);
+      mappedValues.ditherAmount = lerp(mappedValues.ditherAmount || config.ditherAmount, v * 70, 0.1);
+    }
+
+    // Peak transients -> heat distort spikes
+    if (smoothedAudio.peak > 0.8) {
+      mappedValues.heatDistort = lerp(mappedValues.heatDistort || 0, smoothedAudio.peak * 40 * sens, 0.3);
+    } else {
+      mappedValues.heatDistort = lerp(mappedValues.heatDistort || 0, 0, 0.05); // slow decay
+    }
+
+    // Energy -> fps and transition
+    const e = smoothedAudio.energy * sens;
+    mappedValues.fps = lerp(mappedValues.fps || config.fps, 4 + e * 20, 0.1);
+    mappedValues.transitionMs = lerp(mappedValues.transitionMs || config.transitionMs, 400 - e * 350, 0.1);
+
+    // BPM -> cycleSpeed
+    if (detectedBPM > 0 && bandMappings.bass) {
+      const bpmCycle = 60000 / detectedBPM;
+      mappedValues.cycleSpeed = lerp(mappedValues.cycleSpeed || config.cycleSpeed, bpmCycle, 0.05);
+    }
+
+    // Apply mapped values to config
+    for (const key in mappedValues) {
+      if (config[key] !== undefined) {
+        config[key] = Math.round(mappedValues[key] * 100) / 100;
+        // Clamp to valid ranges
+        const input = document.querySelector(`[data-param="${key}"]`);
+        if (input && input.type === 'range') {
+          const min = parseFloat(input.min);
+          const max = parseFloat(input.max);
+          config[key] = clamp(config[key], min, max);
+        }
+      }
+    }
+
+    // Update sliders live
+    syncUI();
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  // =============================================
+  // FREQUENCY BARS VISUALIZATION
+  // =============================================
+  const freqCanvas = document.getElementById('freq-canvas');
+  const freqCtx = freqCanvas ? freqCanvas.getContext('2d') : null;
+
+  // Thermal colors for frequency bars
+  const barColors = [
+    '#2a0a0a', '#5a0c08', '#8b0000', '#b40a05',
+    '#e81010', '#d44a00', '#e87820', '#e8b830', '#f0d060',
+  ];
+
+  function drawFreqBars() {
+    if (!freqCtx || !freqCanvas) return;
+
+    const rect = freqCanvas.getBoundingClientRect();
+    if (freqCanvas.width !== rect.width * 2) freqCanvas.width = rect.width * 2;
+    if (freqCanvas.height !== rect.height * 2) freqCanvas.height = rect.height * 2;
+
+    const w = freqCanvas.width;
+    const h = freqCanvas.height;
+    freqCtx.clearRect(0, 0, w, h);
+
+    const bands = ['subBass', 'bass', 'lowMids', 'mids', 'highMids', 'treble', 'energy'];
+    const barWidth = (w - (bands.length + 1) * 6) / bands.length;
+    const gap = 6;
+
+    for (let i = 0; i < bands.length; i++) {
+      const val = smoothedAudio[bands[i]] || 0;
+      const barHeight = val * h * 0.9;
+      const x = gap + i * (barWidth + gap);
+      const y = h - barHeight;
+
+      // Pick color based on amplitude
+      const colorIdx = Math.min(barColors.length - 1, Math.floor(val * barColors.length));
+      freqCtx.fillStyle = barColors[colorIdx];
+      freqCtx.beginPath();
+      if (barHeight > 0) {
+        const radius = Math.min(4, barHeight / 2);
+        if (freqCtx.roundRect) {
+          freqCtx.roundRect(x, y, barWidth, barHeight, [radius, radius, 0, 0]);
+        } else {
+          freqCtx.moveTo(x + radius, y);
+          freqCtx.lineTo(x + barWidth - radius, y);
+          freqCtx.quadraticCurveTo(x + barWidth, y, x + barWidth, y + radius);
+          freqCtx.lineTo(x + barWidth, y + barHeight);
+          freqCtx.lineTo(x, y + barHeight);
+          freqCtx.lineTo(x, y + radius);
+          freqCtx.quadraticCurveTo(x, y, x + radius, y);
+        }
+      }
+      freqCtx.fill();
+    }
+  }
+
+  // =============================================
+  // AUDIO REACTIVE LOOP (hooks into main loop)
+  // =============================================
+  // Separate RAF loop for audio analysis (runs independently of glitch frame rate)
+  let audioAnimFrame = null;
+
+  function audioLoop() {
+    audioAnimFrame = requestAnimationFrame(audioLoop);
+    if (audioReactive && analyser) {
+      analyzeAudio();
+      mapAudioToParams();
+      drawFreqBars();
+
+      // Update BPM display
+      const bpmEl = document.getElementById('bpm-value');
+      if (bpmEl) bpmEl.textContent = detectedBPM > 0 ? detectedBPM : '---';
+    }
+  }
+
+  // =============================================
+  // AUDIO SOURCE TOGGLE
+  // =============================================
+  window._setAudioSource = function(source) {
+    audioSource = source;
+    document.getElementById('src-spotify-mic').classList.toggle('active', source === 'both');
+    document.getElementById('src-mic-only').classList.toggle('active', source === 'mic');
+  };
+
+  // =============================================
+  // BAND MAPPING TOGGLES
+  // =============================================
+  window._toggleBand = function(el) {
+    const band = el.dataset.band;
+    bandMappings[band] = !bandMappings[band];
+    el.classList.toggle('active', bandMappings[band]);
+  };
+
+  // =============================================
+  // AUDIO REACTIVE TOGGLE
+  // =============================================
+  const audioReactiveToggle = document.getElementById('toggle-audio-reactive');
+  audioReactiveToggle.addEventListener('change', async (e) => {
+    if (e.target.checked) {
+      // Save manual config before enabling
+      manualConfig = { ...config };
+
+      if (!analyser) {
+        const ok = await setupAudio();
+        if (!ok) {
+          e.target.checked = false;
+          return;
+        }
+      }
+      audioReactive = true;
+      // Start audio loop
+      if (!audioAnimFrame) audioLoop();
+    } else {
+      audioReactive = false;
+      // Restore manual config
+      if (manualConfig) {
+        Object.assign(config, manualConfig);
+        manualConfig = null;
+        syncUI();
+        setupTears();
+        updatePostProcessing();
+      }
+    }
+  });
+
+  // Sensitivity slider
+  document.getElementById('audio-sensitivity-slider').addEventListener('input', (e) => {
+    audioSensitivity = parseFloat(e.target.value);
+    document.getElementById('v-audioSensitivity').textContent = audioSensitivity;
+  });
+
+  // =============================================
+  // SPOTIFY INIT ON LOAD
+  // =============================================
+  (async function initSpotify() {
+    // Check for callback
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('code')) {
+      const ok = await handleCallback();
+      if (ok) {
+        await initSpotifyPlayer();
+        return;
+      }
+    }
+
+    // Check for existing token
+    const token = getAccessToken();
+    if (token) {
+      await initSpotifyPlayer();
+      return;
+    }
+
+    // Check if we can refresh
+    const refreshTok = localStorage.getItem('spotify_refresh_token');
+    if (refreshTok) {
+      const ok = await refreshToken();
+      if (ok) {
+        await initSpotifyPlayer();
+        return;
+      }
+    }
+
+    // Otherwise show login
+  })();
+
+  // Auto-refresh token before expiry
+  setInterval(async () => {
+    const expiry = parseInt(localStorage.getItem('spotify_token_expiry') || '0');
+    if (expiry && Date.now() > expiry - 120000) {
+      await refreshToken();
+    }
+  }, 60000);
 
 })();
 </script>
