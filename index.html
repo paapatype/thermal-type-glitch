@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Thermal Type Glitch — Editor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
@@ -25,7 +25,7 @@
   body {
     background: #0a0a0f;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     position: relative;
     font-family: 'Inter', -apple-system, sans-serif;
@@ -33,6 +33,8 @@
     font-size: 11px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    touch-action: none;
+    overscroll-behavior: none;
   }
 
   /* ========== EDITOR PANEL — GLASSMORPHIC ========== */
@@ -52,6 +54,8 @@
     z-index: 200;
     scrollbar-width: thin;
     scrollbar-color: rgba(255,255,255,0.06) transparent;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
     box-shadow:
       0 12px 48px rgba(0, 0, 0, 0.6),
       0 0 0 1px rgba(255, 255, 255, 0.025) inset,
@@ -433,7 +437,7 @@
     top: 0;
     left: 0;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     z-index: 1;
   }
@@ -633,6 +637,211 @@
     border-radius: 6px;
     border: 1px solid rgba(255,255,255,0.04);
   }
+
+  /* ========== MOBILE ========== */
+  @media (max-width: 768px) {
+    /* Panel: full-width bottom sheet */
+    #panel {
+      top: auto;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-height: 55vh;
+      border-radius: 20px 20px 0 0;
+      transform: translateY(0);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #panel.hidden {
+      transform: translateY(100%);
+      opacity: 1;
+    }
+
+    #panel-header {
+      border-radius: 20px 20px 0 0;
+      padding: 14px 20px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Drag handle indicator */
+    #panel-header::before {
+      content: '';
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 36px;
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(255,255,255,0.12);
+    }
+
+    #panel-header h1 {
+      font-size: 15px;
+      margin-top: 6px;
+    }
+
+    #panel-header .subtitle {
+      display: none;
+    }
+
+    .group-header {
+      padding: 12px 18px;
+    }
+
+    .group-body {
+      padding: 2px 18px 14px;
+    }
+
+    .group-body .section-label {
+      font-size: 8px;
+      margin: 10px 0 6px;
+    }
+
+    .control {
+      margin-bottom: 10px;
+    }
+
+    .control label {
+      font-size: 10.5px;
+    }
+
+    /* Larger touch targets for sliders */
+    input[type="range"] {
+      height: 4px;
+      padding: 10px 0;
+      margin: -10px 0;
+      background-clip: content-box;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      width: 20px;
+      height: 20px;
+    }
+
+    select {
+      padding: 9px 12px;
+      font-size: 12px;
+    }
+
+    .toggle {
+      width: 42px;
+      height: 24px;
+    }
+
+    .toggle .thumb {
+      width: 18px;
+      height: 18px;
+      top: 3px;
+      left: 3px;
+    }
+
+    .toggle input:checked ~ .thumb {
+      transform: translateX(18px);
+    }
+
+    .btn {
+      padding: 10px 14px;
+      font-size: 12px;
+    }
+
+    .preset-chip {
+      padding: 7px 14px;
+      font-size: 11px;
+    }
+
+    /* Toggle button: bottom-right, above panel */
+    #panel-toggle {
+      top: auto;
+      left: auto;
+      bottom: 16px;
+      right: 16px;
+      width: 44px;
+      height: 44px;
+      font-size: 17px;
+      border-radius: 50%;
+    }
+
+    #panel-toggle.visible {
+      bottom: 16px;
+    }
+
+    /* Hide keyboard hint on mobile */
+    #keyboard-hint {
+      display: none;
+    }
+
+    #fps-display {
+      bottom: auto;
+      top: 12px;
+      right: 12px;
+      font-size: 8px;
+    }
+
+    #pause-indicator {
+      top: 12px;
+      right: auto;
+      left: 12px;
+      font-size: 9px;
+      padding: 5px 10px;
+    }
+  }
+
+  /* Small phones */
+  @media (max-width: 420px) {
+    #panel {
+      max-height: 60vh;
+    }
+
+    .dual-row {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .group-header h2 {
+      font-size: 10.5px;
+    }
+  }
+
+  /* Landscape phone */
+  @media (max-height: 500px) and (orientation: landscape) {
+    #panel {
+      max-height: 70vh;
+      width: 300px;
+      left: auto;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      border-radius: 20px 0 0 20px;
+    }
+
+    #panel.hidden {
+      transform: translateX(320px);
+    }
+
+    #panel-header::before {
+      display: none;
+    }
+
+    #panel-toggle {
+      top: 12px;
+      right: 12px;
+      bottom: auto;
+      left: auto;
+    }
+  }
+
+  /* Prevent iOS bounce / overscroll */
+  @supports (-webkit-touch-callout: none) {
+    body {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+    }
+  }
 </style>
 </head>
 <body>
@@ -640,9 +849,36 @@
 <!-- SVG Filters for heat distortion -->
 <svg id="svg-filters">
   <defs>
-    <filter id="heat-distortion">
-      <feTurbulence id="heat-turb" type="turbulence" baseFrequency="0.01 0.03" numOctaves="3" seed="1" result="turbulence"/>
-      <feDisplacementMap in="SourceGraphic" in2="turbulence" scale="0" xChannelSelector="R" yChannelSelector="G" id="heat-displace"/>
+    <filter id="heat-distortion" x="-5%" y="-5%" width="110%" height="110%">
+      <!-- Layer 1: slow, large-scale vertical warp (the primary shimmer) -->
+      <feTurbulence id="heat-turb" type="turbulence"
+        baseFrequency="0.003 0.008" numOctaves="3" seed="1" result="turb1">
+        <animate attributeName="baseFrequency" dur="8s"
+          values="0.003 0.008;0.004 0.012;0.003 0.008"
+          repeatCount="indefinite" id="heat-freq-anim"/>
+      </feTurbulence>
+      <!-- Shift the turbulence over time for drift (seed cycling via JS) -->
+
+      <!-- Layer 2: finer, faster ripple on top -->
+      <feTurbulence id="heat-turb2" type="turbulence"
+        baseFrequency="0.008 0.025" numOctaves="2" seed="5" result="turb2">
+        <animate attributeName="baseFrequency" dur="4s"
+          values="0.008 0.025;0.012 0.030;0.008 0.025"
+          repeatCount="indefinite"/>
+      </feTurbulence>
+
+      <!-- Merge turbulence layers -->
+      <feMerge result="combinedTurb">
+        <feMergeNode in="turb1"/>
+        <feMergeNode in="turb2"/>
+      </feMerge>
+
+      <!-- Blur the turbulence so displacement is smooth, not noisy -->
+      <feGaussianBlur in="combinedTurb" stdDeviation="2" result="smoothTurb"/>
+
+      <!-- Primary displacement: mostly vertical (Y from G channel), minimal horizontal -->
+      <feDisplacementMap in="SourceGraphic" in2="smoothTurb"
+        scale="0" xChannelSelector="R" yChannelSelector="G" id="heat-displace"/>
     </filter>
   </defs>
 </svg>
@@ -863,7 +1099,7 @@
       <div class="section-label">Distortion</div>
       <div class="control">
         <label>Heat Warp <span class="val" id="v-heatDistort"></span></label>
-        <input type="range" min="0" max="40" step="1" data-param="heatDistort">
+        <input type="range" min="0" max="60" step="1" data-param="heatDistort">
       </div>
       <div class="dual-row">
         <div class="control">
@@ -1430,8 +1666,8 @@
     }
 
     // Render at small fixed size — CSS scales it up with pixelated rendering
-    const w = 192;
-    const h = 256;
+    const w = ditherCanvas._mobileW || 192;
+    const h = ditherCanvas._mobileH || 256;
     if (ditherCanvas.width !== w) ditherCanvas.width = w;
     if (ditherCanvas.height !== h) ditherCanvas.height = h;
 
@@ -1468,23 +1704,59 @@
         data[i + 3] = Math.floor(Math.random() * amount);
       }
     } else if (config.ditherMode === 'halftone') {
-      const dotSpacing = 6;
-      const maxRadius = dotSpacing * 0.45;
-      for (let cy = 0; cy < h; cy += dotSpacing) {
-        for (let cx = 0; cx < w; cx += dotSpacing) {
-          const radius = Math.random() * maxRadius + 0.5;
-          for (let dy = 0; dy < dotSpacing && cy + dy < h; dy++) {
-            for (let dx = 0; dx < dotSpacing && cx + dx < w; dx++) {
-              const dist = Math.sqrt((dx - dotSpacing / 2) ** 2 + (dy - dotSpacing / 2) ** 2);
-              if (dist < radius) {
-                const idx = ((cy + dy) * w + (cx + dx)) * 4;
-                const falloff = 1 - dist / radius;
-                data[idx]     = 220;
-                data[idx + 1] = 70;
-                data[idx + 2] = 0;
-                data[idx + 3] = Math.floor(amount * falloff);
-              }
-            }
+      // Proper halftone: 45° rotated grid, dot size driven by a
+      // synthetic luminance field, anti-aliased edges, warm thermal tint.
+
+      const cellSize = 5;                     // grid cell in pixels
+      const maxR = cellSize * 0.48;           // max dot radius
+      const angle = Math.PI / 4;              // 45° rotation
+      const cosA = Math.cos(angle);
+      const sinA = Math.sin(angle);
+
+      // Synthetic luminance field — slow-moving gradient that shifts per frame
+      // so the halftone pattern breathes with the animation
+      const phase = (frameCount * 0.15) % (Math.PI * 2);
+      const cx0 = w * 0.5 + Math.cos(phase) * w * 0.3;
+      const cy0 = h * 0.5 + Math.sin(phase * 0.7) * h * 0.3;
+
+      for (let py = 0; py < h; py++) {
+        for (let px = 0; px < w; px++) {
+          // Rotate pixel coords into grid space
+          const rx = px * cosA + py * sinA;
+          const ry = -px * sinA + py * cosA;
+
+          // Find cell center
+          const cellX = (Math.floor(rx / cellSize) + 0.5) * cellSize;
+          const cellY = (Math.floor(ry / cellSize) + 0.5) * cellSize;
+
+          // Distance from pixel to its cell center (in rotated space)
+          const dx = rx - cellX;
+          const dy = ry - cellY;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          // Luminance at this cell — radial gradient from moving center
+          // Un-rotate cell center back to screen space for luminance lookup
+          const screenCX = cellX * cosA - cellY * sinA;
+          const screenCY = cellX * sinA + cellY * cosA;
+          const distFromCenter = Math.sqrt(
+            (screenCX - cx0) ** 2 + (screenCY - cy0) ** 2
+          );
+          const lum = clamp(1 - distFromCenter / (Math.max(w, h) * 0.6), 0, 1);
+
+          // Dot radius proportional to sqrt of luminance (perceptual)
+          const dotR = maxR * Math.sqrt(lum);
+
+          // Anti-aliased edge: smoothstep over ~0.8px
+          const edge = clamp((dotR - dist) / 0.8, 0, 1);
+
+          if (edge > 0) {
+            const idx = (py * w + px) * 4;
+            // Warm thermal tint — hotter (brighter lum) = more orange/yellow
+            const temp = lum;
+            data[idx]     = Math.floor(180 + temp * 60);     // R: 180-240
+            data[idx + 1] = Math.floor(30 + temp * 90);      // G: 30-120
+            data[idx + 2] = Math.floor(temp * 20);            // B: 0-20
+            data[idx + 3] = Math.floor(amount * edge);
           }
         }
       }
@@ -1540,8 +1812,8 @@
       return;
     }
 
-    const w = 160;
-    const h = 200;
+    const w = pixelsortCanvas._mobileW || 160;
+    const h = pixelsortCanvas._mobileH || 200;
     if (pixelsortCanvas.width !== w) pixelsortCanvas.width = w;
     if (pixelsortCanvas.height !== h) pixelsortCanvas.height = h;
     if (w === 0 || h === 0) return;
@@ -1570,10 +1842,16 @@
   // =============================================
   // HEAT DISTORTION ANIMATION
   // =============================================
+  const heatTurb2 = document.getElementById('heat-turb2');
+
   function animateHeatDistortion(time) {
     if (config.heatDistort > 0) {
-      const seed = Math.floor(time / 200) % 100;
-      heatTurb.setAttribute('seed', seed);
+      // Slowly cycle seeds so the pattern drifts rather than jumps
+      // Change seed only every ~2 seconds for smooth morphing
+      const seed1 = Math.floor(time / 2000) % 50;
+      const seed2 = Math.floor(time / 1400) % 50 + 50;
+      heatTurb.setAttribute('seed', seed1);
+      if (heatTurb2) heatTurb2.setAttribute('seed', seed2);
     }
   }
 
@@ -1909,6 +2187,27 @@
   // =============================================
   // INIT
   // =============================================
+  const isMobile = window.matchMedia('(max-width: 768px)').matches;
+  const isSmallPhone = window.matchMedia('(max-width: 420px)').matches;
+
+  // Mobile performance: reduce defaults
+  if (isMobile) {
+    config.sliceCount = Math.min(config.sliceCount, 12);
+    config.maxSubBlocks = Math.min(config.maxSubBlocks, 3);
+    config.structureRefresh = Math.max(config.structureRefresh, 50);
+    if (config.heatDistort > 0) config.heatDistort = Math.min(config.heatDistort, 20);
+    PRESETS['Default'].sliceCount = 12;
+    PRESETS['Default'].structureRefresh = 50;
+  }
+
+  // Smaller dither/noise canvas on mobile
+  if (isMobile) {
+    ditherCanvas._mobileW = 96;
+    ditherCanvas._mobileH = 128;
+    pixelsortCanvas._mobileW = 80;
+    pixelsortCanvas._mobileH = 100;
+  }
+
   buildPresetChips();
   buildDOM();
   generateTargets();
@@ -1917,6 +2216,20 @@
   setupTears();
   updatePostProcessing();
   requestAnimationFrame(glitchFrame);
+
+  // Touch: swipe down on panel header to collapse
+  let touchStartY = 0;
+  const panelHeader = document.getElementById('panel-header');
+  if (isMobile && panelHeader) {
+    panelHeader.addEventListener('touchstart', (e) => {
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    panelHeader.addEventListener('touchend', (e) => {
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (dy > 40) togglePanel(); // swipe down to dismiss
+    }, { passive: true });
+  }
 
 })();
 </script>
